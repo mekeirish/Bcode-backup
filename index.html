@@ -298,6 +298,12 @@ body {
 @media (prefers-reduced-motion: reduce) { .gh-liq::before, .gh-liq::after { animation: none; } }
 .gh-search { margin: 0 0 8px; }
 .gh-search input[type=search] { font-size: 16px; }
+/* Bouton « site GitHub Pages » : terne tant que le projet n'est lié à aucun dépôt */
+.iconbtn.ghp { flex: 0 0 44px; width: 44px; padding: 0; opacity: .55; transition: opacity .2s, color .2s, transform .12s, border-color .18s, box-shadow .18s; }
+.iconbtn.ghp.linked { opacity: 1; color: #86efac; }
+.iconbtn.ghp.busy { opacity: 1; color: #4ade80; }
+.iconbtn.ghp.busy .ic { animation: ghspin 1s linear infinite; }
+@keyframes ghspin { to { transform: rotate(360deg); } }
 .psel-nm small { display: block; margin-top: 2px; font: 11px var(--mono); color: var(--dim); font-weight: 400; }
 .center {
   display: flex;
@@ -1561,6 +1567,9 @@ input[type=search].bw-in {
   <svg class="gh-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
   <svg class="ic gh-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
   <span class="gh-dot" aria-hidden="true"></span>
+</button>
+<button class="iconbtn ghp" id="b-ghpages" type="button" aria-label="Ouvrir le site GitHub Pages" title="Ouvrir le site GitHub Pages">
+  <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z"/></svg>
 </button>
   <button class="iconbtn" id="b-clear" aria-label="Vider le code"><svg class="ic"><use href="#i-trash"/></svg></button>
 </div>
@@ -6056,6 +6065,54 @@ function ghLinkSet(id, link) {
     localStorage.setItem(GH_PAGES_KEY, JSON.stringify(m));
   } catch (e) { /* stockage indisponible */ }
 }
+/* Adresse GitHub Pages usuelle d'un dépôt (site utilisateur « nom.github.io » ou site de projet) */
+function ghPagesUrlGuess(link) {
+  const o = link.owner.toLowerCase();
+  return link.name.toLowerCase() === o + '.github.io' ? 'https://' + o + '.github.io/' : 'https://' + o + '.github.io/' + link.name + '/';
+}
+/* Adresses réelles connues (domaine personnalisé compris), par dépôt */
+function ghPagesUrlCache(link, url) {
+  const k = 'blocs.gh.pageurl';
+  try {
+    const m = JSON.parse(localStorage.getItem(k) || '{}') || {};
+    const id = link.owner + '/' + link.name;
+    if (url === undefined) return m[id] || '';
+    m[id] = url;
+    localStorage.setItem(k, JSON.stringify(m));
+  } catch (e) { /* stockage indisponible */ }
+  return '';
+}
+/* Ouvre le site GitHub Pages du dépôt lié. L'onglet est ouvert tout de suite (sinon le navigateur bloque la fenêtre), puis dirigé vers l'adresse exacte donnée par GitHub. */
+async function ghOpenSite() {
+  const link = ghLinkGet(projects.cur);
+  if (!link) {
+    notify('Aucun dépôt lié à ce projet : choisis-en un.', { kind: 'warn', ms: 3500 });
+    openGhDlg();
+    return;
+  }
+  const known = ghPagesUrlCache(link);
+  if (known) { window.open(known, '_blank', 'noopener'); return; }
+  const w = window.open('', '_blank');
+  if (w) { try { w.opener = null; } catch (e) { /* ignoré */ } }
+  const btn = $('b-ghpages');
+  btn.classList.add('busy');
+  let url = ghPagesUrlGuess(link);
+  try {
+    if (cloudToken.get()) {
+      const r = await ghReq('GET', '/repos/' + link.owner + '/' + link.name + '/pages');
+      if (r.status === 404) {
+        if (w) w.close();
+        notify('GitHub Pages n\'est pas activé sur ' + link.owner + '/' + link.name + ' : touche le bouton GitHub pour l\'activer.', { kind: 'warn', ms: 6000 });
+        return;
+      }
+      if (r.data && r.data.html_url) { url = r.data.html_url; ghPagesUrlCache(link, url); }
+    }
+  } catch (e) { /* adresse usuelle utilisée */ }
+  finally { btn.classList.remove('busy'); }
+  if (w) w.location.href = url;
+  else window.open(url, '_blank', 'noopener');
+}
+$('b-ghpages').addEventListener('click', ghOpenSite);
 /* Point vert et infobulle : le projet actif est-il lié à un dépôt ? */
 function ghSyncBtn() {
   const b = $('b-github');
@@ -6064,6 +6121,12 @@ function ghSyncBtn() {
   b.classList.toggle('linked', !!l);
   b.title = l ? 'Mettre à jour ' + l.owner + '/' + l.name + ' (appui long : changer de dépôt)' : 'GitHub : choisir un dépôt';
   b.setAttribute('aria-label', b.title);
+  const p = $('b-ghpages');
+  if (p) {
+    p.classList.toggle('linked', !!l);
+    p.title = l ? 'Ouvrir le site ' + (ghPagesUrlCache(l) || ghPagesUrlGuess(l)).replace(/^https?:\/\//, '') : 'Ouvrir le site GitHub Pages (choisis d\'abord un dépôt)';
+    p.setAttribute('aria-label', p.title);
+  }
 }
 /* Appel à l'API GitHub avec le token Bcode. 404 renvoyé sans erreur ; les autres échecs lèvent un message clair. */
 async function ghReq(method, path, body) {
