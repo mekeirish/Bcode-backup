@@ -265,6 +265,40 @@ body {
 }
 .lvl select { flex: 1; min-width: 0; height: 36px; border: 0; background: transparent; color: var(--text); font: inherit; font-weight: 600; outline: 0; }
 .lvl select option { background: #12161f; }
+/* Ligne du haut : le nombre de découpage rétrécit, le bouton GitHub s'intercale entre lui et « Vider » */
+.meta #stats { flex: 1 1 auto; min-width: 0; overflow: hidden; }
+.meta .lvl { flex: 0 0 auto; min-width: 46px; justify-content: center; padding: 0 12px; }
+/* Bouton GitHub : se remplit de liquide vert pendant l'envoi et l'attente de GitHub Pages */
+.iconbtn.gh { position: relative; overflow: hidden; flex: 0 0 44px; width: 44px; padding: 0; isolation: isolate; }
+.gh .gh-mark { position: relative; z-index: 2; width: 22px; height: 22px; fill: currentColor; stroke: none; transition: color .3s; }
+.gh .gh-ok { position: relative; z-index: 2; display: none; color: #052e16; stroke-width: 3; }
+.gh.done .gh-mark { display: none; }
+.gh.done .gh-ok { display: block; }
+.gh.busy .gh-mark, .gh.fail .gh-mark { color: #fff; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .5)); }
+.gh .gh-dot { position: absolute; z-index: 3; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: 50%; display: none;
+  background: #4ade80; box-shadow: 0 0 6px #4ade80; }
+.gh.linked .gh-dot { display: block; }
+.gh.busy, .gh.done { border-color: rgba(74, 222, 128, .6); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 0 16px rgba(74, 222, 128, .3); }
+.gh.fail { border-color: rgba(251, 113, 133, .7); }
+.gh.done { animation: ghpop .45s ease-out; }
+.gh-liq { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: calc(var(--fill, 0) * 1%); opacity: 0; pointer-events: none;
+  background: linear-gradient(180deg, #4ade80 0%, #22c55e 45%, #15803d 100%);
+  transition: height .7s cubic-bezier(.25, .8, .3, 1), opacity .35s; }
+.gh.busy .gh-liq, .gh.done .gh-liq, .gh.fail .gh-liq { opacity: 1; }
+.gh-liq::before, .gh-liq::after { content: ""; position: absolute; left: 0; right: 0; height: 8px; background-repeat: repeat-x; background-size: 22px 8px; }
+.gh-liq::before { top: -6px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 8'%3E%3Cpath d='M0 4C5.5 0 5.5 0 11 4S16.5 8 22 4V8H0Z' fill='%234ade80'/%3E%3C/svg%3E");
+  animation: ghwave 1.1s linear infinite; }
+.gh-liq::after { top: -4px; opacity: .6; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 8'%3E%3Cpath d='M0 4C5.5 0 5.5 0 11 4S16.5 8 22 4V8H0Z' fill='%2386efac'/%3E%3C/svg%3E");
+  animation: ghwave2 1.7s linear infinite; }
+.gh.fail .gh-liq { background: linear-gradient(180deg, #fb7185, #be123c); }
+.gh.fail .gh-liq::before, .gh.fail .gh-liq::after { display: none; }
+@keyframes ghwave { to { background-position-x: 22px; } }
+@keyframes ghwave2 { to { background-position-x: -22px; } }
+@keyframes ghpop { 0% { transform: scale(1); } 40% { transform: scale(1.14); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .gh-liq::before, .gh-liq::after { animation: none; } }
+.gh-search { margin: 0 0 8px; }
+.gh-search input[type=search] { font-size: 16px; }
+.psel-nm small { display: block; margin-top: 2px; font: 11px var(--mono); color: var(--dim); font-weight: 400; }
 .center {
   display: flex;
   justify-content: center;
@@ -283,18 +317,80 @@ body {
 .proj-bar {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   gap: 7px;
   padding: 5px 0;
   font-size: 13px;
   color: var(--warn);
   font-weight: 650;
-  cursor: pointer;
   -webkit-user-select: none;
   user-select: none;
-  transition: opacity .16s ease, transform .16s ease;
 }
-.proj-bar:active { opacity: 0.7; }
+.proj-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: opacity .16s ease;
+}
+.proj-bar-left:active { opacity: 0.7; }
+.search-inline {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--glass2);
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  padding: 0 4px 0 8px;
+  height: 30px;
+  flex: 1;
+  max-width: 180px;
+}
+#code-q {
+  flex: 1;
+  min-width: 40px;
+  height: 100%;
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  outline: none;
+  box-shadow: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+#code-q:focus,
+#code-q:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+#code-q::placeholder { color: var(--dim); }
+#code-q::-webkit-search-cancel-button { display: none; }
+.search-inline .ib {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.search-inline .ib:hover:not(:disabled) { background: rgba(255, 255, 255, .1); }
+.search-inline .ib:disabled { opacity: .3; }
+.search-inline .s-count {
+  font-size: 10px;
+  color: var(--dim);
+  white-space: nowrap;
+  margin-right: 2px;
+}
+.search-inline .s-count:empty { display: none; }
 .proj-bar b { color: var(--warn); font-weight: 700; }
 
 /* Boutons : surfaces vitrées, contours subtils et retour au toucher */
@@ -451,6 +547,18 @@ textarea:focus-visible {
 /* Test plein écran : les notifications repassent en haut de l'écran */
 .app:has(.tpane.open.fullscreen) #notifs { position: fixed; z-index: 100; top: max(10px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
   width: min(94vw, 540px); }
+/* Vrai plein écran : seul le contenu du panneau reste visible, les notifications y sont déplacées (en bas, pour ne pas couvrir les boutons) */
+.tpane.fullscreen #notifs {
+  position: fixed;
+  z-index: 100;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(94vw, 540px);
+  min-height: 0;
+  pointer-events: none;
+}
+.tpane.fullscreen #notifs .notif { pointer-events: auto; }
 .notif.in { opacity: 1; transform: none; }
 .notif.ok { border-left-color: var(--ok); } .notif.warn { border-left-color: var(--warn); } .notif.err { border-left-color: var(--err); }
 .nmsg {
@@ -709,6 +817,39 @@ label.chk input { width: 18px; height: 18px; }
 .qb.red { background: rgba(255, 107, 122, .13); border-color: rgba(255, 107, 122, .45); color: #ffc4c4; }
 .qb.green { background: rgba(52, 211, 153, .13); border-color: rgba(52, 211, 153, .42); color: #c2f5e0; }
 .qb.warn { background: rgba(251, 191, 36, .13); border-color: rgba(251, 191, 36, .45); color: #fde8b0; }
+/* Raccourci Prompt : les deux choix supplémentaires s'affichent au-dessus du bouton */
+.qb-wrap {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+}
+.qb-wrap > .qb { flex: 1 1 0; min-width: 0; }
+.qb-wrap.open > #qb-prompt {
+  background: rgba(34, 211, 238, .18);
+  border-color: rgba(34, 211, 238, .55);
+  color: #bdf4fc;
+}
+.qb-pop {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 8px);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: popin .16s ease-out;
+}
+.qb-pop[hidden] { display: none; }
+.qb-pop .qb {
+  flex: 0 0 64px;
+  width: 100%;
+  background: linear-gradient(145deg, #1b2431, #121923);
+  border-color: var(--cyan-edge);
+  color: #bdf4fc;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .09);
+}
 .empty { color: var(--dim); text-align: center; padding: 26px 10px; font-size: 14px; }
 /* ---------- Avancé : sections, tuiles, interrupteurs, lignes compactes ---------- */
 .acc > summary .ic { width: 20px; height: 20px; flex: none; color: var(--accent); }
@@ -871,12 +1012,12 @@ label.chk input { width: 18px; height: 18px; }
   margin: 8px 0 10px;
 }
 .split-counts button {
-  height: 32px;
-  min-width: 42px;
-  padding: 0 10px;
-  border-radius: 10px;
+  height: 40px;
+  min-width: 46px;
+  padding: 0 12px;
+  border-radius: 11px;
   font: inherit;
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 700;
   color: var(--text);
   background: linear-gradient(145deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .03));
@@ -969,37 +1110,146 @@ label.chk input { width: 18px; height: 18px; }
   color: var(--ok);
 }
 #splitdlg {
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
-  padding: 16px;
+  padding: 0;
   z-index: 90;
 }
 #splitdlg .panel {
-  max-width: 460px;
-  max-height: 88vh;
-  max-height: 88dvh;
-  border-radius: 22px;
-  border-bottom: 1px solid var(--edge);
-  padding-bottom: 0;
-  animation: popin .2s ease-out;
+  max-width: 560px;
+  height: 92vh;
+  height: 92dvh;
+  max-height: 92dvh;
+  border-radius: 26px 26px 0 0;
+}
+#splitdlg .pb {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding-bottom: 14px;
 }
 @keyframes popin {
   from { transform: scale(.96); opacity: 0; }
   to { transform: none; opacity: 1; }
 }
-/* ---------- Modale Projets : liste compacte mobile ---------- */
-.pj-head { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
-.pj-sum { flex: 1; min-width: 0; color: var(--dim); font-size: 12.5px; }
-.pj {
-  margin: 7px 0;
+.split-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: flex;
+  gap: 4px;
+  margin: 0 0 12px;
+  padding: 4px;
+  border-radius: 14px;
+  background: rgba(12, 17, 26, .96);
   border: 1px solid var(--edge);
-  border-radius: 16px;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.split-tabs button {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--dim);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background .18s, color .18s, box-shadow .18s, transform .12s;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.split-tabs button:active { transform: scale(.97); }
+.split-tabs button.on {
+  background: rgba(34, 211, 238, .18);
+  color: #bdf4fc;
+  box-shadow: inset 0 0 0 1px rgba(34, 211, 238, .5), 0 0 14px rgba(34, 211, 238, .14);
+}
+.bs-snip {
+  margin: 4px 0 2px;
+  padding: 5px 9px;
+  border-radius: 9px;
+  background: rgba(0, 0, 0, .3);
+  border: 1px solid rgba(255, 255, 255, .06);
+  font: 11.5px/1.4 var(--mono);
+  color: var(--dim);
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bs-snip mark,
+.bk-nm mark {
+  background: rgba(251, 191, 36, .26);
+  color: #fde8b0;
+  border-radius: 3px;
+  padding: 0 1px;
+}
+.bk.bs-off { opacity: .5; }
+.bs-more {
+  margin: 4px 0 10px;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .04);
+  overflow: hidden;
+}
+.bs-more > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 14px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--dim);
+  -webkit-tap-highlight-color: transparent;
+}
+.bs-more > summary::-webkit-details-marker { display: none; }
+.bs-more > summary::after { content: "▾"; margin-left: auto; color: var(--dim); }
+.bs-more[open] > summary::after { content: "▴"; color: var(--accent); }
+.bs-more[open] { border-color: rgba(34, 211, 238, .34); }
+.bs-more-in { padding: 0 8px 6px; }
+.bw-lbl {
+  display: block;
+  margin: 14px 2px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.bw-lbl:first-child { margin-top: 2px; }
+/* Police 16 px : évite le zoom automatique à la saisie sur iPhone */
+input[type=search].bw-in {
+  font: 16px/1.3 var(--mono);
+}
+.split-counts.bw-presets button {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+/* Zones de toucher plus grandes dans la modale */
+#splitdlg .ib { width: 40px; height: 40px; }
+#splitdlg .pick input { width: 22px; height: 22px; }
+/* ---------- Modale Projets : liste compacte mobile ---------- */
+.pj-head { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; }
+.pj-sum { flex: 1; min-width: 0; color: var(--dim); font-size: 12.5px; }
+.pj-search { margin: 0 0 6px; }
+.pj-search input[type=search] { height: 38px; font-size: 14px; }
+.pj {
+  margin: 5px 0;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
   background: linear-gradient(
     145deg,
     rgba(255, 255, 255, .065),
     rgba(255, 255, 255, .025)
   );
-  box-shadow: 0 6px 18px rgba(0, 0, 0, .18);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .16);
   overflow: hidden;
   transition:
     border-color .18s,
@@ -1017,11 +1267,11 @@ label.chk input { width: 18px; height: 18px; }
 .pj-main {
   flex: 1;
   min-width: 0;
-  min-height: 60px;
+  min-height: 50px;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 9px 7px 9px 14px;
+  gap: 9px;
+  padding: 6px 4px 6px 12px;
   margin: 0;
   border: 0;
   background: transparent;
@@ -1041,13 +1291,13 @@ label.chk input { width: 18px; height: 18px; }
 .pj-dot.s-pend { background: var(--warn); opacity: 1; box-shadow: 0 0 8px rgba(251, 191, 36, .6); }
 .pj-dot.s-conf { background: var(--err); opacity: 1; box-shadow: 0 0 8px rgba(255, 107, 122, .6); }
 .pj-dot.s-new { background: #7fd1ff; opacity: 1; box-shadow: 0 0 8px rgba(127, 209, 255, .6); }
-.pj-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.pj-nm { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 14.5px; min-width: 0; }
+.pj-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.pj-nm { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 14px; min-width: 0; }
 .pj-nm .chipc { flex: none; margin: 0; white-space: nowrap; }
 .pj-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pj-sub { color: var(--dim); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pj-sub { color: var(--dim); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pj-more {
-  flex: 0 0 52px;
+  flex: 0 0 44px;
   margin: 0;
   padding: 0;
   border: 0;
@@ -1055,7 +1305,7 @@ label.chk input { width: 18px; height: 18px; }
   background: transparent;
   color: var(--dim);
   font: inherit;
-  font-size: 22px;
+  font-size: 20px;
   line-height: 1;
   cursor: pointer;
   touch-action: manipulation;
@@ -1063,16 +1313,28 @@ label.chk input { width: 18px; height: 18px; }
   transition: color .16s ease, background .16s ease;
 }
 .pj-more[aria-expanded="true"] { color: var(--accent); background: rgba(34, 211, 238, .10); }
-.pj-conf { display: flex; padding: 0 10px 8px; }
-.pj-acts { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px 10px; border-top: 1px solid rgba(255, 255, 255, .07); }
+.pj-conf { display: flex; padding: 0 8px 6px; }
+.pj-acts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  gap: 5px;
+  padding: 6px 8px 8px;
+  border-top: 1px solid rgba(255, 255, 255, .07);
+}
 .pj-acts[hidden] { display: none; }
-.pj-acts .sm { flex: 1 1 40%; height: 36px; padding: 0 10px; font-size: 12.5px; }
+.pj-acts .sm { min-height: 0; height: 34px; padding: 0 8px; border-radius: 10px; font-size: 12px; }
 .pj-ver:not(:empty) { padding: 0 12px 8px; border-top: 1px solid rgba(255, 255, 255, .07); }
 .vr { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-top: 1px solid rgba(255, 255, 255, .06); font-size: 12.5px; }
 .vr:first-child { border-top: 0; }
 .vr-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vr-t span { color: var(--dim); }
 .vr .sm { height: 30px; padding: 0 10px; font-size: 12px; }
+/* Modale Projets : en-tête, notes et lignes d'actions resserrés */
+#clouddlg .ph { padding: 12px 13px 6px 17px; }
+#clouddlg .pb { padding-top: 2px; }
+#clouddlg .note { margin: 6px 0; padding: 7px 11px; font-size: 12.5px; }
+#clouddlg .row { margin-top: 6px; }
+#clouddlg .status { margin: 5px 2px; }
 
 .log details { background: rgba(255, 255, 255, .05); border: 1px solid var(--edge); border-radius: 12px; margin: 6px 0; }
 .log summary { padding: 9px 12px; cursor: pointer; font-size: 14px; word-break: break-word; }
@@ -1086,21 +1348,100 @@ label.chk input { width: 18px; height: 18px; }
 .tpane { display: none; }
 .tpane.open { display: block; }
 /* Test en plein écran */
-.tpane.open.fullscreen { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; border-radius: 0; background: var(--bg);
-  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
-.tpane.open.fullscreen .ph { position: absolute; top: max(8px, env(safe-area-inset-top)); right: 8px; z-index: 2; padding: 0; gap: 6px; }
+.tpane.open.fullscreen {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  z-index: 2147483000 !important;
+  display: flex !important;
+  flex-direction: column;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: var(--bg, #05070b) !important;
+  overflow: hidden;
+  isolation: isolate;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+/* En-tête flottant et transparent : plus de ruban, seul le bouton X reste visible par-dessus l'aperçu */
+.tpane.open.fullscreen .ph {
+  position: absolute !important;
+  inset: max(8px, env(safe-area-inset-top)) 8px auto auto !important;
+  z-index: 20 !important;
+  width: auto !important;
+  min-height: 0 !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  pointer-events: none;
+}
 .tpane.open.fullscreen .ph h2 { display: none; }
-.tpane.open.fullscreen .ph .iconbtn { opacity: .28; height: 34px; min-width: 34px; padding: 0 8px; border-radius: 50%; }
-.tpane.open.fullscreen .ph #t-fs { display: none; }
-/* Caché hors plein écran ; en plein écran, il reste dans le flux du .ph à côté du bouton fermer */
-#t-exit {
-  display: none;
+.tpane.open.fullscreen .ph .iconbtn {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 50px;
+  width: 50px !important;
+  min-width: 50px !important;
+  height: 50px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-sizing: border-box;
+  border-radius: 50% !important;
+  touch-action: manipulation;
+  pointer-events: auto !important;
+  transform: none !important;
+  z-index: 21 !important;
 }
-.tpane.open.fullscreen #t-exit {
-  display: inline-flex;
+.tpane.open.fullscreen .ph #t-fs {
+  display: none !important;
 }
-.tpane.open.fullscreen .pb { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.tpane.open.fullscreen #tframe { flex: 1; height: auto; min-height: 0; }
+.tpane.open.fullscreen .ph #t-x {
+  color: var(--err) !important;
+  background: rgba(10, 6, 8, .55) !important;
+  border: 1px solid rgba(255, 107, 122, .7) !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .45) !important;
+  pointer-events: auto !important;
+}
+.tpane.open.fullscreen .ph #t-x::after {
+  content: none !important;
+}
+/* Le doigt déplace le bouton sans faire défiler la page */
+.tpane.open.fullscreen .ph #t-x { touch-action: none !important; cursor: grab; }
+.tpane.open.fullscreen .pb {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0 !important;
+  overflow: hidden;
+}
+.tpane.open.fullscreen #tframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+/* Vrai plein écran : seul l'aperçu reste visible (statut, erreurs et boutons réapparaissent à la sortie) */
+.tpane.open.fullscreen #tstatus,
+.tpane.open.fullscreen #terrs,
+.tpane.open.fullscreen .row { display: none !important; }
+/* Vrai plein écran du navigateur : plus aucune marge, donc plus de bande noire */
+.tpane.open.fullscreen:fullscreen { padding: 0 !important; }
+.tpane.open.fullscreen:-webkit-full-screen { padding: 0 !important; }
 /* Test immersif : plein écran sans aucune bordure (comme dans la PWA réelle) */
 .tpane.open.fullscreen.immersive { border: 0; border-radius: 0; box-shadow: none; padding: 0; background: #000;
   -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -1111,7 +1452,33 @@ label.chk input { width: 18px; height: 18px; }
 .tpane.open.fullscreen.immersive .row { display: none; }
 .tpane.open.fullscreen.immersive .ph { position: absolute; top: max(8px, env(safe-area-inset-top)); right: 8px; z-index: 2; padding: 0; gap: 6px; }
 .tpane.open.fullscreen.immersive .ph h2 { display: none; }
-.tpane.open.fullscreen.immersive .ph .iconbtn { opacity: .35; height: 36px; min-width: 36px; padding: 0 8px; border-radius: 50%; }
+.tpane.open.fullscreen.immersive .ph .iconbtn {
+  opacity: 1;
+  position: relative;
+  height: 44px !important;
+  width: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 50% !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.tpane.open.fullscreen.immersive .ph .iconbtn:active {
+  transform: none !important;
+}
+.tpane.open.fullscreen.immersive .ph .ic {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
 .tpane.open.fullscreen.immersive .ph #t-fs { display: none; }
 </style>
 <link rel="manifest" href="./manifest.json">
@@ -1130,7 +1497,6 @@ label.chk input { width: 18px; height: 18px; }
 <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./splash-1242x2208.png">
 <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="./splash-750x1334.png">
 <link rel="apple-touch-startup-image" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="./splash-640x1136.png">
-<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <meta property="og:title" content="B5">
 <meta name="twitter:title" content="B5">
 <meta name="application-name" content="B5">
@@ -1190,6 +1556,12 @@ label.chk input { width: 18px; height: 18px; }
 <div class="meta">
   <div class="glass chip" id="stats"></div>
 <button class="glass lvl" id="b-level-open" type="button" style="text-align:left;cursor:pointer"><span id="level-lbl">Découpage : </span><b id="level-cur">2</b></button>
+<button class="iconbtn gh" id="b-github" type="button" aria-label="Mettre à jour GitHub Pages" title="GitHub : choisir un dépôt">
+  <span class="gh-liq" aria-hidden="true"></span>
+  <svg class="gh-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+  <svg class="ic gh-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+  <span class="gh-dot" aria-hidden="true"></span>
+</button>
   <button class="iconbtn" id="b-clear" aria-label="Vider le code"><svg class="ic"><use href="#i-trash"/></svg></button>
 </div>
 <div class="toggles">
@@ -1202,9 +1574,17 @@ label.chk input { width: 18px; height: 18px; }
   <button class="tg help" id="tg-help" aria-label="Aide sur ces boutons">?</button>
 </div>
 
-<div class="proj-bar" id="proj-bar" title="Changer de projet">
-  <svg class="ic" style="width: 14px; height: 14px; opacity: 0.7;"><use href="#i-file"/></svg>
-  <span>Projet : <b id="proj-cur">—</b></span>
+<div class="proj-bar" id="proj-bar">
+  <div class="proj-bar-left" title="Changer de projet">
+    <svg class="ic" style="width: 14px; height: 14px; opacity: 0.7;"><use href="#i-file"/></svg>
+    <span>Projet : <b id="proj-cur">—</b></span>
+  </div>
+  <div class="search-inline" id="search-bar" onclick="event.stopPropagation()">
+    <input type="search" id="code-q" placeholder="Chercher…" autocomplete="off" spellcheck="false">
+    <span id="search-count" class="s-count"></span>
+    <button class="ib" id="search-prev" aria-label="Précédent" title="Précédent" disabled>↑</button>
+    <button class="ib" id="search-next" aria-label="Suivant" title="Suivant" disabled>↓</button>
+  </div>
 </div>
   <section class="glass code">
 <pre id="hl" aria-hidden="true"><div id="hl-in"></div></pre>
@@ -1221,7 +1601,13 @@ label.chk input { width: 18px; height: 18px; }
 <div class="quick">
 <button class="qb red" id="qb-need" aria-label="Blocs demandés"><svg class="ic"><use href="#i-swap"/></svg>Dem.</button>
   <button class="qb cyan" id="qb-marked" aria-label="Copier le code balisé"><svg class="ic"><use href="#i-braces"/></svg>Bal</button>
-  <button class="qb" id="qb-prompt" aria-label="Copier le prompt seul"><svg class="ic"><use href="#i-copy"/></svg>Prompt</button>
+<div class="qb-wrap" id="qb-prompt-wrap">
+  <div class="qb-pop" id="qb-pop" hidden>
+    <button class="qb" id="qb-index" aria-label="Copier l'index des blocs"><svg class="ic"><use href="#i-braces"/></svg>Index</button>
+    <button class="qb" id="qb-remind" aria-label="Copier le rappel court"><svg class="ic"><use href="#i-copy"/></svg>Rappel</button>
+  </div>
+  <button class="qb" id="qb-prompt" aria-label="Copier le prompt seul" aria-expanded="false"><svg class="ic"><use href="#i-copy"/></svg>Prompt</button>
+</div>
   <button class="qb cyan" id="qb-all" aria-label="Copier le prompt et le code balisé"><svg class="ic"><use href="#i-zap"/></svg>P+C</button>
   <button class="qb warn" id="qb-proj" aria-label="Ouvrir les projets"><svg class="ic"><use href="#i-file"/></svg>Proj.</button>
 </div>
@@ -1233,24 +1619,6 @@ label.chk input { width: 18px; height: 18px; }
 <div id="notifs"></div>
 
   <!-- ===== Test de l'appli (sous le bouton Tester) ===== -->
-  <section class="glass tpane" id="tdlg">
-    <div class="ph">
-      <h2>Test de l'appli</h2>
-      <button class="iconbtn" id="t-fs" aria-label="Plein écran"><svg class="ic"><use href="#i-maximize"/></svg></button>
-<button class="iconbtn" id="t-exit" aria-label="Quitter le plein écran"><svg class="ic"><use href="#i-maximize"/></svg></button>
-      <button class="iconbtn" id="t-x" aria-label="Fermer"><svg class="ic"><use href="#i-x"/></svg></button>
-    </div>
-    <div class="pb">
-      <div id="tstatus" class="status"></div>
-      <div id="terrs"></div>
-      <iframe id="tframe" sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-popups"></iframe>
-      <div class="row">
-        <button class="sm" id="t-rerun">↻ Relancer</button>
-        <button class="sm primary" id="t-copy">Copier l'erreur pour l'IA</button>
-        <button class="sm primary" id="t-share">📤 Partager</button>
-      </div>
-    </div>
-  </section>
 
   <footer class="sig">Made by Laiche Brahim 2026 Paris</footer>
 </div>
@@ -1395,16 +1763,75 @@ label.chk input { width: 18px; height: 18px; }
 <div class="ov" id="splitdlg">
   <div class="panel">
     <div class="ph"><h2>Découper le code</h2><button class="iconbtn" id="splitdlg-x" aria-label="Fermer"><svg class="ic"><use href="#i-x"/></svg></button></div>
-    <div class="pb">
-      <div class="note">La découpe respecte les blocs de premier niveau : aucun bloc n'est tronqué.</div>
-      <div class="sec" style="margin-top:6px">Nombre de parties</div>
-      <div id="split-counts" class="split-counts"></div>
-      <div class="split-q-wrap">
-        <input type="search" id="split-q" placeholder="Filtrer les parties par mot-clé…" autocomplete="off">
-      </div>
-      <div id="split-info" class="split-info"></div>
-      <div id="split-parts" class="split-parts"></div>
+<div class="pb">
+  <div class="split-tabs" id="split-tabs" role="tablist">
+    <button class="on" data-t="cut" role="tab" aria-selected="true">Découper</button>
+    <button data-t="blocs" role="tab" aria-selected="false">Par blocs</button>
+    <button data-t="between" role="tab" aria-selected="false">Repères</button>
+  </div>
+  <div class="split-pane" id="split-pane-cut">
+    <div class="note">Parties équilibrées en nombre de lignes, sans jamais couper un bloc. Touchez une partie pour la copier.</div>
+    <div class="sec" style="margin-top:6px">Nombre de parties</div>
+    <div id="split-counts" class="split-counts"></div>
+    <div class="split-q-wrap">
+      <input type="search" id="split-q" placeholder="Filtrer les parties par mot-clé…" autocomplete="off">
     </div>
+    <div id="split-info" class="split-info"></div>
+    <div id="split-parts" class="split-parts"></div>
+  </div>
+  <div class="split-pane" id="split-pane-blocs" hidden>
+    <div class="split-q-wrap">
+      <input type="search" id="bs-q" placeholder="Mot(s) à chercher dans les blocs…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+    </div>
+    <div id="bs-langs" class="split-counts"></div>
+    <details class="bs-more">
+      <summary>Options de recherche <span class="cnt" id="bs-opt-n"></span></summary>
+      <div class="bs-more-in">
+        <div class="sec" style="margin-top:6px">Chercher dans</div>
+        <div id="bs-scope" class="split-counts"></div>
+        <div class="sec" style="margin-top:6px">Réglages</div>
+        <div id="bs-opts" class="split-counts"></div>
+      </div>
+    </details>
+    <div id="bs-info" class="split-info"></div>
+    <div class="btools" id="bs-tools" style="display:none">
+      <button class="sm" id="bs-all">Tout cocher</button>
+      <button class="sm" id="bs-none">Tout décocher</button>
+    </div>
+    <div id="bs-list"></div>
+    <div class="selbar" id="bs-bar" hidden>
+      <button class="sm primary" id="bs-copy" style="flex:1">Copier les blocs (<span id="bs-n">0</span>)</button>
+      <button class="sm" id="bs-copy-ai" title="Copier prompt + index + blocs cochés">Prompt + blocs</button>
+    </div>
+  </div>
+  <div class="split-pane" id="split-pane-between" hidden>
+    <label class="bw-lbl" for="bw-start">Début</label>
+    <input type="search" class="bw-in" id="bw-start" placeholder="ex. function init" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next">
+    <label class="bw-lbl" for="bw-end">Fin</label>
+    <input type="search" class="bw-in" id="bw-end" placeholder="ex. }" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+    <div class="bw-lbl">Raccourcis</div>
+    <div class="split-counts bw-presets" id="bw-presets">
+      <button data-s="/*" data-e="*/">/* … */</button>
+      <button data-s="&lt;!--" data-e="--&gt;">&lt;!-- … --&gt;</button>
+      <button data-s="&quot;" data-e="&quot;">" … "</button>
+      <button data-s="'" data-e="'">' … '</button>
+      <button data-s="&lt;script" data-e="&lt;/script&gt;">script</button>
+      <button data-s="&lt;style" data-e="&lt;/style&gt;">style</button>
+      <button data-e="\n">↵ fin de ligne</button>
+    </div>
+    <div class="bw-lbl">Réglages</div>
+    <div id="bw-opts" class="split-counts"></div>
+    <div id="bw-info" class="split-info"></div>
+    <div class="btools" id="bw-tools" style="display:none">
+      <button class="sm" id="bw-all">Tout cocher</button>
+      <button class="sm" id="bw-none">Tout décocher</button>
+    </div>
+    <div id="bw-list"></div>
+    <div class="selbar" id="bw-bar" hidden>
+      <button class="sm primary" id="bw-copy" style="flex:1">Copier les passages (<span id="bw-n">0</span>)</button>
+    </div>
+  </div>
+</div>
   </div>
 </div>
 <div class="ov" id="legend">
@@ -1423,6 +1850,23 @@ label.chk input { width: 18px; height: 18px; }
     </div>
   </div>
 </div>
+<section class="glass tpane" id="tdlg">
+  <div class="ph">
+    <h2>Test de l'appli</h2>
+    <button class="iconbtn" id="t-fs" aria-label="Plein écran"><svg class="ic"><use href="#i-maximize"/></svg></button>
+    <button class="iconbtn" id="t-x" aria-label="Fermer"><svg class="ic"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="pb">
+    <div id="tstatus" class="status"></div>
+    <div id="terrs"></div>
+<iframe id="tframe" sandbox="allow-scripts allow-forms allow-modals allow-popups"></iframe>
+    <div class="row">
+      <button class="sm" id="t-rerun">↻ Relancer</button>
+      <button class="sm primary" id="t-copy">Copier l'erreur pour l'IA</button>
+      <button class="sm primary" id="t-share">📤 Partager</button>
+    </div>
+  </div>
+</section>
 <div class="ov" id="projdlg">
   <div class="panel">
     <div class="ph"><h2>Projets</h2><button class="iconbtn" id="projdlg-x" aria-label="Fermer"><svg class="ic"><use href="#i-x"/></svg></button></div>
@@ -1468,6 +1912,7 @@ label.chk input { width: 18px; height: 18px; }
   <div class="row"><label class="chk"><input type="checkbox" id="cloud-auto" checked> Sauvegarde auto (30 s sans frappe)</label></div>
   <div id="cloud-last-sync" class="status"></div>
 </div>
+<div class="pj-search"><input type="search" id="cloud-q" placeholder="Filtrer les projets…" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
 <div id="cloud-projects"></div>
     </div>
   </div>
@@ -1503,6 +1948,20 @@ label.chk input { width: 18px; height: 18px; }
     <div class="pb">
       <div class="note">Profondeur de découpage des blocs (1 = gros blocs, 4 = très fin).</div>
       <div id="lvlist" class="psel-list"></div>
+    </div>
+  </div>
+</div>
+<div class="ov" id="ghdlg">
+  <div class="panel">
+    <div class="ph"><h2>Dépôt GitHub Pages</h2><button class="iconbtn" id="ghdlg-x" aria-label="Fermer"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <div class="pb">
+      <div class="note" id="gh-note"></div>
+      <div class="gh-search"><input type="search" id="gh-q" placeholder="Filtrer les dépôts…" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+      <div id="gh-list" class="psel-list"></div>
+      <div class="row">
+        <button class="sm" id="gh-reload">↻ Recharger</button>
+        <button class="sm" id="gh-unlink">Délier ce projet</button>
+      </div>
     </div>
   </div>
 </div>
@@ -2114,6 +2573,36 @@ function jsBlocks(src, a, b, maxLevel) {
   const ctx = { src, sig: B.sig, mt: B.mt, a, maxLevel };
   return { blocks: parseRange(ctx, 0, B.sig.length, 1), unbalanced: B.unbalanced };
 }
+/* Le moteur JS accepte-t-il ce morceau de code ? (analyse seulement, rien n'est exécuté) */
+function jsParses(code) {
+  if (/^\s*(import|export)\s/m.test(code)) return true;
+  try { new Function(code); return true; } catch (e) { /* essai suivant */ }
+  try { new Function('async function __f() {\n' + code + '\n}'); return true; } catch (e) { return false; }
+}
+/* Vérifie chaque bloc JS de premier niveau avec le moteur JS. Un bloc invalide (frontière mal placée par
+   l'analyseur) est fusionné avec les suivants jusqu'à devenir valide : une instruction n'est jamais coupée. */
+function healBlocks(src, list) {
+  const out = [];
+  let merged = 0, i = 0;
+  while (i < list.length) {
+    const b = list[i];
+    if (jsParses(src.slice(b.s, b.e))) { out.push(b); i++; continue; }
+    let k = i + 1, ok = false;
+    while (k < list.length && k < i + 80) {
+      if (jsParses(src.slice(b.s, list[k].e))) { ok = true; break; }
+      k++;
+    }
+    if (!ok) { out.push(b); i++; continue; }
+    out.push({
+      s: b.s, e: list[k].e, lang: 'js', kind: 'code',
+      name: 'code:fusion_' + sanitizeName(b.name.replace(/^[^:]*:/, ''), 24),
+      children: []
+    });
+    merged += k - i;
+    i = k + 1;
+  }
+  return { blocks: out, merged };
+}
 /* ================================================================
    03 — CSS, HTML, analyse globale et pose des marqueurs
    ================================================================ */
@@ -2332,16 +2821,24 @@ function analyze(srcRaw, opt) {
   const { root, segs } = parseHTML(src);
   let all = htmlBlocks(root, src, maxLevel);
   let n = 0;
-  for (const sg of segs) {
-    n++;
-    if (sg.type === 'js') {
-      const r = jsBlocks(src, sg.a, sg.b, maxLevel);
-      if (r.unbalanced) warnings.push('Script n°' + n + ' : parenthèses/accolades non équilibrées (' + r.unbalanced + ') — découpage approximatif.');
-      all = all.concat(r.blocks);
+for (const sg of segs) {
+  n++;
+  if (sg.type === 'js') {
+    const r = jsBlocks(src, sg.a, sg.b, maxLevel);
+    let blocks = r.blocks;
+    if (jsParses(src.slice(sg.a, sg.b))) {
+      const h = healBlocks(src, blocks);
+      blocks = h.blocks;
+      if (h.merged) warnings.push('Script n°' + n + ' : ' + h.merged + ' bloc(s) fusionné(s) pour ne jamais couper une instruction (le JS contient une construction que l\'analyseur lit mal). Aucun bloc n\'est cassé.');
+      else if (r.unbalanced) warnings.push('Script n°' + n + ' : lecture JS approximative (' + r.unbalanced + '), mais le code est valide et chaque bloc de premier niveau a été vérifié.');
     } else {
-      all = all.concat(cssBlocks(src, sg.a, sg.b, maxLevel, 1));
+      warnings.push('Script n°' + n + ' : ce code JS a une erreur de syntaxe, le découpage peut être faux. Corrigez-la avant d\'envoyer à l\'IA (touchez « Tester »).');
     }
+    all = all.concat(blocks);
+  } else {
+    all = all.concat(cssBlocks(src, sg.a, sg.b, maxLevel, 1));
   }
+}
   let flat = flatten(all, []);
   flat.sort((x, y) => x.s - y.s || y.e - x.e);
   /* Vérifie l'imbrication (aucun chevauchement partiel) */
@@ -2492,69 +2989,77 @@ function applyOps(state, ops) {
   const eol = text.includes('\r\n') ? '\r\n' : '\n';
   const log = [];
   let lastAdded = null;
-  for (let o of ops) {
-    const { blocks } = parseMarks(text);
-    /* Plusieurs blocs à la suite d'un seul #APRES / #AVANT : un « remplacement » dont le nom
-       n'existe pas, juste après une insertion, est inséré après le bloc précédemment ajouté */
-    const prevAdded = lastAdded;
-    lastAdded = null;
-    if (o.op === 'replace' && prevAdded && !findBlock(blocks, o.name)) {
-      o = { op: 'after', ref: prevAdded, name: o.name, text: o.text };
-    }
-    const refName = (o.op === 'after' || o.op === 'before') ? o.ref : o.name;
-    const hit = findBlock(blocks, refName);
-    if (!hit) {
-      const bare = refName.includes(':') ? refName.split(':').pop() : refName;
-      const near = blocks.filter(b => b.name.toLowerCase().includes(bare.toLowerCase())).slice(0, 3).map(b => b.name);
-      log.push({ ok: false, name: refName, msg: 'Bloc introuvable : ' + refName + (near.length ? ' (proche : ' + near.join(', ') + ')' : '') });
-      continue;
-    }
-    const b = hit.block;
-    const region = text.slice(b.outerStart, b.outerEnd);
-    if (o.op === 'delete') {
-      text = text.slice(0, b.outerStart) + text.slice(b.outerEnd);
-      log.push({ ok: true, name: b.name, msg: 'Supprimé : ' + b.name, oldText: stripMarks(region), newText: '' });
-      continue;
-    }
-    let nt = o.text.replace(/\r?\n/g, eol);
-    const ab = abbrevLine(stripMarks(nt), o.op === 'replace' ? stripMarks(region) : '');
-    if (ab) {
-      log.push({ ok: false, name: o.name, msg: 'Bloc abrégé refusé : « ' + ab + ' » — renvoyer le bloc complet, sans abréviation' });
-      continue;
-    }
-    if (o.op === 'replace') {
-      nt = normalizeOuter(nt, b.name, b.html);
-      nt = fixEnds(nt, region);
-      text = text.slice(0, b.outerStart) + nt + text.slice(b.outerEnd);
-      const warn = [checkCode(b.lang, stripMarks(nt)), lostSubs(region, nt)].filter(Boolean).join(' · ') || null;
-      log.push({ ok: true, name: b.name, msg: 'Remplacé : ' + b.name + (hit.exact ? '' : ' (nom « ' + o.name + ' » corrigé)'), warn, oldText: stripMarks(region), newText: stripMarks(nt) });
-    } else {
-      const nm = o.name;
-      const dup = blocks.find(x => x.name === nm);
-      if (dup) {
-        /* Nom déjà pris : jamais de renommage silencieux (l'IA ne le saurait pas) */
-        if (stripMarks(text.slice(dup.outerStart, dup.outerEnd)).trim() === stripMarks(nt).trim()) {
-          lastAdded = nm;
-          log.push({ ok: true, name: nm, msg: 'Déjà présent (identique, ignoré) : ' + nm });
-        } else {
-          log.push({ ok: false, name: nm, msg: 'Ajout refusé : « ' + nm + ' » existe déjà. Pour le modifier, renvoyer le bloc sans #APRES / #AVANT' });
-        }
-        continue;
-      }
-      nt = normalizeOuter(nt, nm, b.html);
-      if (!/\n$/.test(nt)) nt += eol;
-      if (o.op === 'after') {
-        const pre = /\n$/.test(region) ? '' : eol;
-        text = text.slice(0, b.outerEnd) + pre + nt + text.slice(b.outerEnd);
-      } else {
-        text = text.slice(0, b.outerStart) + nt + text.slice(b.outerStart);
-      }
-      lastAdded = nm;
-      const lang = nm.startsWith('css:') ? 'css' : nm.startsWith('html:') ? 'html' : 'js';
-      const warn = [/^[A-Za-z]+:/.test(nm) ? null : 'nom sans préfixe (fn:, css:, html:, const:…)', checkCode(lang, stripMarks(nt))].filter(Boolean).join(' · ') || null;
-      log.push({ ok: true, name: nm, msg: 'Ajouté ' + (o.op === 'after' ? 'après ' : 'avant ') + b.name + ' : ' + nm, warn, oldText: '', newText: stripMarks(nt) });
-    }
+for (let o of ops) {
+  const { blocks } = parseMarks(text);
+  /* Plusieurs blocs à la suite d'un seul #APRES / #AVANT : un « remplacement » dont le nom
+     n'existe pas, juste après une insertion, est inséré après le bloc précédemment ajouté */
+  const prevAdded = lastAdded;
+  lastAdded = null;
+  if (o.op === 'replace' && prevAdded && !findBlock(blocks, o.name)) {
+    o = { op: 'after', ref: prevAdded, name: o.name, text: o.text };
   }
+  const refName = (o.op === 'after' || o.op === 'before') ? o.ref : o.name;
+  const hit = findBlock(blocks, refName);
+  if (!hit) {
+    const bare = refName.includes(':') ? refName.split(':').pop() : refName;
+    const near = blocks.filter(b => b.name.toLowerCase().includes(bare.toLowerCase())).slice(0, 3).map(b => b.name);
+    log.push({ ok: false, name: refName, msg: 'Bloc introuvable : ' + refName + (near.length ? ' (proche : ' + near.join(', ') + ')' : '') });
+    continue;
+  }
+  const b = hit.block;
+  const region = text.slice(b.outerStart, b.outerEnd);
+  if (o.op === 'delete') {
+    text = text.slice(0, b.outerStart) + text.slice(b.outerEnd);
+    log.push({ ok: true, name: b.name, msg: 'Supprimé : ' + b.name, oldText: stripMarks(region), newText: '' });
+    continue;
+  }
+  let nt = o.text.replace(/\r?\n/g, eol);
+  /* Une balise fermante de script écrite en clair dans du JS fermerait le script : elle est échappée automatiquement */
+  const jsLang = o.op === 'replace' ? b.lang === 'js' : !/^(css|html):/.test(o.name);
+  let fixedEnd = false;
+  if (jsLang && /<\/script/i.test(nt)) {
+    nt = nt.replace(/<\/(script)/gi, '<\\/$1');
+    fixedEnd = true;
+  }
+  const endWarn = fixedEnd ? 'une balise fermante de script écrite en clair a été échappée (elle fermait le script)' : null;
+  const ab = abbrevLine(stripMarks(nt), o.op === 'replace' ? stripMarks(region) : '');
+  if (ab) {
+    log.push({ ok: false, name: o.name, msg: 'Bloc abrégé refusé : « ' + ab + ' » — renvoyer le bloc complet, sans abréviation' });
+    continue;
+  }
+  if (o.op === 'replace') {
+    nt = normalizeOuter(nt, b.name, b.html);
+    nt = fixEnds(nt, region);
+    text = text.slice(0, b.outerStart) + nt + text.slice(b.outerEnd);
+    const warn = [checkCode(b.lang, stripMarks(nt)), lostSubs(region, nt), endWarn].filter(Boolean).join(' · ') || null;
+    log.push({ ok: true, name: b.name, msg: 'Remplacé : ' + b.name + (hit.exact ? '' : ' (nom « ' + o.name + ' » corrigé)'), warn, oldText: stripMarks(region), newText: stripMarks(nt) });
+  } else {
+    const nm = o.name;
+    const dup = blocks.find(x => x.name === nm);
+    if (dup) {
+      /* Nom déjà pris : jamais de renommage silencieux (l'IA ne le saurait pas) */
+      if (stripMarks(text.slice(dup.outerStart, dup.outerEnd)).trim() === stripMarks(nt).trim()) {
+        lastAdded = nm;
+        log.push({ ok: true, name: nm, msg: 'Déjà présent (identique, ignoré) : ' + nm });
+      } else {
+        log.push({ ok: false, name: nm, msg: 'Ajout refusé : « ' + nm + ' » existe déjà. Pour le modifier, renvoyer le bloc sans #APRES / #AVANT' });
+      }
+      continue;
+    }
+    nt = normalizeOuter(nt, nm, b.html);
+    if (!/\n$/.test(nt)) nt += eol;
+    if (o.op === 'after') {
+      const pre = /\n$/.test(region) ? '' : eol;
+      text = text.slice(0, b.outerEnd) + pre + nt + text.slice(b.outerEnd);
+    } else {
+      text = text.slice(0, b.outerStart) + nt + text.slice(b.outerStart);
+    }
+    lastAdded = nm;
+    const lang = nm.startsWith('css:') ? 'css' : nm.startsWith('html:') ? 'html' : 'js';
+    const warn = [/^[A-Za-z]+:/.test(nm) ? null : 'nom sans préfixe (fn:, css:, html:, const:…)', checkCode(lang, stripMarks(nt)), endWarn].filter(Boolean).join(' · ') || null;
+    log.push({ ok: true, name: nm, msg: 'Ajouté ' + (o.op === 'after' ? 'après ' : 'avant ') + b.name + ' : ' + nm, warn, oldText: '', newText: stripMarks(nt) });
+  }
+}
   return { text, log };
 }
 
@@ -2690,6 +3195,8 @@ RÈGLES DE RÉPONSE (strictes) :
 8. Garde un code lisible et bien indenté (jamais minifié).
 9. FORMAT DE SORTIE : toute ta réponse contient UN SEUL bloc de code, clôturé par 4 backticks (\`\`\`\`). Tous les blocs modifiés ou ajoutés y figurent à la suite, dans l'ordre, même en mélangeant HTML, CSS et JS, même avec plusieurs #APRES / #AVANT / #SUPPRIMER. Jamais un bloc de code par langage ni par bloc. Aucun texte entre les blocs ni dans le bloc de code ; une courte phrase avant ou après suffit. Je copie ce bloc de code d'un seul geste : tout ce qui est en dehors est perdu.
 10. Si le bloc à modifier n'est pas dans ce que je t'ai envoyé, demande-le-moi par son nom.
+11. Dans du JavaScript, n'écris jamais « <\/script> » en clair : écris « <\\/script> ». Ne place jamais de marqueurs #BLOC/#FIN à l'intérieur d'une chaîne ou d'un template (backticks).
+12. Dans l'index, « contient : … » liste les fonctions que renferme un bloc. Pour demander un bloc, donne son NOM EXACT de l'index (jamais un nom de fonction seul), et ne modifie jamais un bloc qui ne contient pas le code concerné.
 
 Forme exacte de ta réponse (exemple de structure) :
 \`\`\`\`html
@@ -2707,8 +3214,47 @@ Je vais maintenant donner le code balisé. Réponds simplement « Prêt », puis
 
 function buildIndex(text) {
   const { blocks } = parseMarks(text);
-  return 'INDEX DES BLOCS (nom — nombre de lignes) :\n' +
-    blocks.map(b => '  '.repeat(b.depth) + b.name + ' — ' + b.lines + ' l.').join('\n');
+  const items = bsIndex(text);
+  return 'INDEX DES BLOCS (nom — nombre de lignes — « contient » : fonctions déclarées dans le bloc) :\n' +
+    blocks.map((b, i) => {
+      const bare = b.name.replace(/^[^:]*:/, '').replace(/#\d+$/, '');
+      const syms = blockSymbols(items[i], b).filter(s => s !== bare).slice(0, 8);
+      return '  '.repeat(b.depth) + b.name + ' — ' + b.lines + ' l.' + (syms.length ? ' — contient : ' + syms.join(', ') : '');
+    }).join('\n');
+}
+/* Fonctions et classes déclarées dans le contenu propre d'un bloc JS (sans ses sous-blocs) */
+function blockSymbols(it, b) {
+  if (!it || b.lang !== 'js') return [];
+  const code = it.own, out = [], seen = new Set();
+  const add = nm => { if (nm && !seen.has(nm)) { seen.add(nm); out.push(nm); } };
+  const reFn = /(?:^|[^\w$.])function\s*\*?\s*([A-Za-z_$][\w$]*)\s*\(/g;
+  const reCl = /(?:^|[^\w$.])class\s+([A-Za-z_$][\w$]*)/g;
+  const reAr = /(?:^|[^\w$.])(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?(?:function\b|\([^()]*\)\s*=>|[A-Za-z_$][\w$]*\s*=>)/g;
+  let m;
+  while ((m = reFn.exec(code))) add(m[1]);
+  while ((m = reCl.exec(code))) add(m[1]);
+  while ((m = reAr.exec(code))) add(m[1]);
+  return out;
+}
+/* Blocs qui déclarent une fonction citée dans un texte (entre backticks, avec « () » ou en camelCase) */
+function symbolBlocks(src, t) {
+  const cand = new Set();
+  const reTick = /`([A-Za-z_$][\w$.]*)(?:\(\))?`/g;
+  const reCall = /\b([A-Za-z_$][\w$]*)\(\)/g;
+  const reCamel = /\b[a-z][a-z0-9]*[A-Z][\w$]*\b/g;
+  const reFnTxt = /\bfunction\s+([A-Za-z_$][\w$]*)/g;
+  let m;
+  while ((m = reTick.exec(t))) cand.add(m[1].split('.').pop());
+  while ((m = reCall.exec(t))) cand.add(m[1]);
+  while ((m = reCamel.exec(t))) cand.add(m[0]);
+  while ((m = reFnTxt.exec(t))) cand.add(m[1]);
+  const { blocks } = parseMarks(src);
+  const items = bsIndex(src);
+  const out = [];
+  blocks.forEach((b, i) => {
+    if (blockSymbols(items[i], b).some(s => s.length >= 3 && cand.has(s))) out.push(b);
+  });
+  return out.length > 12 ? out.slice(0, 12) : out;
 }
 /* ================================================================
    05 — Interface (écran unique, feuille « Avancé », notifications flottantes)
@@ -3292,9 +3838,10 @@ function dismissKey(key) {
 /* o : { kind: ok|warn|err, ms (0 = reste affichée), key, actions: [{label, fn}] } */
 function notify(msg, o) {
   o = o || {};
-  if (o.kind === 'err') buzz([35, 60, 35]);
-  else if (o.kind === 'warn') buzz(45);
-  else if (o.key === 'apply') buzz(28);
+if (o.kind === 'err') buzz([35, 60, 35]);
+else if (o.kind === 'warn') buzz(45);
+else if (o.key === 'apply') buzz(28);
+notifySound(o.kind, o.key);
   const box = $('notifs');
   let el = o.key ? box.querySelector('[data-key="' + o.key + '"]') : null;
   if (!el) {
@@ -3779,10 +4326,11 @@ async function copyRequested() {
       i = work.indexOf(b.name);
     }
   });
-  const list = topBlocks(hit);
-  if (!list.length) { notify('Aucun nom de bloc reconnu dans le texte collé', { kind: 'err' }); return; }
-  const code = list.map(b => src.slice(b.outerStart, b.outerEnd)).join('').replace(/\n$/, '');
-  const f = fenceFor(code);
+symbolBlocks(src, t).forEach(b => { if (!hit.some(x => x.name === b.name)) hit.push(b); });
+const list = topBlocks(hit);
+if (!list.length) { notify('Aucun nom de bloc ni de fonction reconnu dans le texte collé', { kind: 'err' }); return; }
+const code = list.map(b => src.slice(b.outerStart, b.outerEnd)).join('').replace(/\n$/, '');
+const f = fenceFor(code);
   copyText('Voici les blocs demandés :\n\n' + f + 'html\n' + code + '\n' + f,
     list.length + ' bloc' + (list.length > 1 ? 's' : '') + ' copié' + (list.length > 1 ? 's' : '') + ' ✓');
 }
@@ -4009,10 +4557,51 @@ if (!p) return;
 const v = await askDialog({ title: 'Renommer le projet', input: true, value: p.name, placeholder: 'Nom du projet', ok: 'Renommer' });
 const name = (v || '').trim();
 if (!name) return;
+if (p.name !== name.slice(0, 40)) p.nameDirty = true;
 p.name = name.slice(0, 40);
 saveProjects();
 renderProjects();
 cloudRenameProject(p.id, p.name);
+}
+/* Duplique un projet : demande le nom de la copie, puis crée un projet indépendant (même code, même niveau) */
+async function duplicateProject(id) {
+  const p = projects.list.find(x => x.id === id);
+  if (!p) return;
+  const v = await askDialog({
+    title: 'Dupliquer le projet',
+    msg: 'Nom de la copie de « ' + p.name + ' » :',
+    input: true,
+    value: (p.name + ' (copie)').slice(0, 40),
+    placeholder: 'Nom du projet',
+    ok: 'Dupliquer'
+  });
+  const name = (v || '').trim();
+  if (!name) return;
+  if (id === projects.cur) save();
+  let s = projLocal(id);
+  if ((!s || typeof s.text !== 'string') && cloudToken.get()) {
+    try { s = await cloudFetchProject(id); } catch (e) { s = null; }
+  }
+  if (!s || typeof s.text !== 'string') {
+    notify('Duplication impossible : contenu du projet introuvable.', { kind: 'err', ms: 0 });
+    return;
+  }
+  const nid = 'p' + Date.now().toString(36);
+  const rec = {
+    text: id === projects.cur ? $('src').value : s.text,
+    level: s.level || '2',
+    snap: {},
+    _cloudUpdatedAt: 0,
+    _cloudHash: ''
+  };
+  if (!projPut(nid, rec)) {
+    notify('Stockage local plein : duplication impossible.', { kind: 'err', ms: 0 });
+    return;
+  }
+  projects.list.push({ id: nid, name: name.slice(0, 40) });
+  saveProjects();
+  renderProjects();
+  notify('Projet « ' + name.slice(0, 40) + ' » créé', { kind: 'ok' });
 }
 async function deleteProject(id) {
   const p = projects.list.find(x => x.id === id);
@@ -4230,7 +4819,41 @@ function download(name, text) {
 /* ---------- Test d'exécution ---------- */
 let testErrors = [], testListener = null;
 
-const PROBE = '<script>(function(){var P=function(o){try{parent.postMessage({blocsProbe:o},"*")}catch(e){}};' +
+/* Exécutée DANS l'aperçu de test (copiée en texte dans PROBE) : l'aperçu n'a plus accès à l'origine de Bcode,
+   donc il ne peut plus lire le token GitHub. localStorage et sessionStorage y sont simulés en mémoire,
+   pour que les applis testées continuent de fonctionner (sans conservation entre deux tests). */
+function probeStorageShim() {
+  var make = function () {
+    var d = {};
+    var has = function (k) { return Object.prototype.hasOwnProperty.call(d, k); };
+    var api = {
+      getItem: function (k) { k = String(k); return has(k) ? d[k] : null; },
+      setItem: function (k, v) { d[String(k)] = String(v); },
+      removeItem: function (k) { delete d[String(k)]; },
+      clear: function () { d = {}; },
+      key: function (i) { var ks = Object.keys(d); return i >= 0 && i < ks.length ? ks[i] : null; }
+    };
+    return new Proxy(api, {
+      get: function (t, p) {
+        if (p === 'length') return Object.keys(d).length;
+        if (p in t) return t[p];
+        return typeof p === 'string' && has(p) ? d[p] : undefined;
+      },
+      set: function (t, p, v) { d[String(p)] = String(v); return true; },
+      deleteProperty: function (t, p) { delete d[p]; return true; },
+      has: function (t, p) { return p in t || has(p); },
+      ownKeys: function () { return Object.keys(d); },
+      getOwnPropertyDescriptor: function (t, p) {
+        return has(p) ? { value: d[p], writable: true, enumerable: true, configurable: true } : undefined;
+      }
+    });
+  };
+  ['localStorage', 'sessionStorage'].forEach(function (n) {
+    var store = make();
+    try { Object.defineProperty(window, n, { configurable: true, get: function () { return store; } }); } catch (e) { /* non remplaçable */ }
+  });
+}
+const PROBE = '<script>(' + probeStorageShim.toString() + ')();(function(){var P=function(o){try{parent.postMessage({blocsProbe:o},"*")}catch(e){}};' +
   'window.addEventListener("error",function(e){P({m:String(e.message),l:e.lineno})});' +
   'window.addEventListener("unhandledrejection",function(e){var r=e.reason;P({m:String(r&&r.message?r.message:r),l:0})});' +
   'var ce=console.error;console.error=function(){P({m:Array.prototype.map.call(arguments,function(a){return a&&a.message?a.message:String(a)}).join(" "),l:0});ce.apply(console,arguments)}})();<\/script>';
@@ -4282,15 +4905,123 @@ function stopTest() {
   testListener = null;
   $('tframe').srcdoc = '';
 }
+/* Plein écran réel (API Fullscreen) ; si le navigateur le refuse (iPhone, pas de geste), l'affichage plein écran CSS reste en place */
 function enterFs() {
   const pane = $('tdlg');
-  pane.classList.add('fullscreen');
+  if (!pane) return;
+  pane.classList.add('open', 'fullscreen');
+  fsMoveNotifs(true);
+  const req = pane.requestFullscreen || pane.webkitRequestFullscreen;
+  if (!req || document.fullscreenElement || document.webkitFullscreenElement) return;
+  try {
+    const p = req.call(pane);
+    if (p && p.then) p.then(() => { fsReal = true; }).catch(() => { fsReal = false; });
+    else fsReal = true;
+  } catch (e) { fsReal = false; }
 }
 function exitFs() {
   const pane = $('tdlg');
+  if (!pane) return;
+  fsReal = false;
   pane.classList.remove('fullscreen');
-  pane.classList.remove('immersive');
+  fsMoveNotifs(false);
+  const ex = document.exitFullscreen || document.webkitExitFullscreen;
+  if (ex && (document.fullscreenElement || document.webkitFullscreenElement)) {
+    try {
+      const p = ex.call(document);
+      if (p && p.catch) p.catch(() => { });
+    } catch (e) { /* sortie impossible */ }
+  }
 }
+/* Bouton X du plein écran déplaçable au doigt : position mémorisée (en proportion de l'écran) */
+const TX_POS_KEY = 'blocs.tx.pos';
+let txDrag = null, txMoved = false;
+/* Place le bouton X à sa position mémorisée pendant le plein écran, et le remet à sa place d'origine ensuite */
+function txPosApply() {
+  const pane = $('tdlg');
+  const ph = pane && pane.querySelector('.ph');
+  if (!ph) return;
+  const props = ['left', 'top', 'right', 'bottom'];
+  if (!pane.classList.contains('fullscreen')) { props.forEach(p => ph.style.removeProperty(p)); return; }
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(TX_POS_KEY) || 'null'); } catch (e) { s = null; }
+  if (!s || typeof s.x !== 'number' || typeof s.y !== 'number') return;
+  txPlace(ph, s.x * window.innerWidth, s.y * window.innerHeight);
+}
+/* Positionne l'en-tête flottant (gardé entièrement dans l'écran) */
+function txPlace(ph, left, top) {
+  const w = ph.offsetWidth || 50, h = ph.offsetHeight || 50;
+  const l = Math.max(4, Math.min(window.innerWidth - w - 4, left));
+  const t = Math.max(4, Math.min(window.innerHeight - h - 4, top));
+  ph.style.setProperty('left', l + 'px', 'important');
+  ph.style.setProperty('top', t + 'px', 'important');
+  ph.style.setProperty('right', 'auto', 'important');
+  ph.style.setProperty('bottom', 'auto', 'important');
+  return { l, t };
+}
+$('t-x').addEventListener('pointerdown', e => {
+  const pane = $('tdlg'), ph = pane.querySelector('.ph');
+  if (!pane.classList.contains('fullscreen') || !ph) return;
+  const r = ph.getBoundingClientRect();
+  txDrag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, l: r.left, t: r.top, moved: false, pos: null };
+  try { $('t-x').setPointerCapture(e.pointerId); } catch (err) { /* capture indisponible */ }
+});
+$('t-x').addEventListener('pointermove', e => {
+  if (!txDrag || e.pointerId !== txDrag.id) return;
+  const dx = e.clientX - txDrag.sx, dy = e.clientY - txDrag.sy;
+  if (!txDrag.moved) {
+    if (Math.hypot(dx, dy) < 8) return;
+    txDrag.moved = true;
+    buzz(8);
+  }
+  e.preventDefault();
+  txDrag.pos = txPlace($('tdlg').querySelector('.ph'), txDrag.l + dx, txDrag.t + dy);
+});
+['pointerup', 'pointercancel'].forEach(ev => $('t-x').addEventListener(ev, e => {
+  if (!txDrag || e.pointerId !== txDrag.id) return;
+  if (txDrag.moved && txDrag.pos) {
+    txMoved = true;
+    setTimeout(() => { txMoved = false; }, 350);
+    try {
+      localStorage.setItem(TX_POS_KEY, JSON.stringify({ x: txDrag.pos.l / window.innerWidth, y: txDrag.pos.t / window.innerHeight }));
+    } catch (err) { /* stockage indisponible */ }
+  }
+  txDrag = null;
+}));
+/* Après un déplacement du bouton X, le clic qui suit ne doit pas fermer l'aperçu */
+document.addEventListener('click', e => {
+  if (txMoved && e.target.closest && e.target.closest('#t-x')) {
+    txMoved = false;
+    e.stopImmediatePropagation();
+    e.preventDefault();
+  }
+}, true);
+new MutationObserver(txPosApply).observe($('tdlg'), { attributes: true, attributeFilter: ['class'] });
+window.addEventListener('resize', txPosApply);
+/* fsReal : le vrai plein écran est actif ; fsNotifHome : place d'origine des notifications pendant le plein écran */
+let fsReal = false, fsNotifHome = null;
+/* En vrai plein écran, seul le panneau est visible : on y déplace les notifications, puis on les remet à leur place */
+function fsMoveNotifs(on) {
+  const box = $('notifs'), pane = $('tdlg');
+  if (!box || !pane) return;
+  if (on) {
+    if (box.parentNode === pane) return;
+    fsNotifHome = { parent: box.parentNode, next: box.nextSibling };
+    pane.appendChild(box);
+  } else if (fsNotifHome) {
+    const h = fsNotifHome;
+    fsNotifHome = null;
+    h.parent.insertBefore(box, h.next && h.next.parentNode === h.parent ? h.next : null);
+  }
+}
+/* Sortie du vrai plein écran par le système (retour, Échap) : l'aperçu repasse à l'affichage normal */
+function fsChange() {
+  const real = document.fullscreenElement || document.webkitFullscreenElement;
+  const pane = $('tdlg');
+  if (!real && fsReal && pane && pane.classList.contains('fullscreen')) exitFs();
+}
+document.addEventListener('fullscreenchange', fsChange);
+document.addEventListener('webkitfullscreenchange', fsChange);
 
 function runTest(auto) {
   const text = $('src').value;
@@ -4357,6 +5088,49 @@ function tick(strong) {
     o.stop(t + 0.09);
   } catch (e) { /* audio indisponible */ }
 }
+/* ---------- Sons des notifications ----------
+   Chaque note : [fréquence Hz, délai s, durée s, forme d'onde, volume, fréquence finale (glissando, facultatif)] */
+const NOTIF_SOUNDS = {
+  ok: [[1046, 0, 0.09, 'sine', 0.05], [1318, 0.08, 0.13, 'sine', 0.05]],
+  info: [[784, 0, 0.11, 'sine', 0.04]],
+  warn: [[740, 0, 0.1, 'triangle', 0.06], [740, 0.15, 0.12, 'triangle', 0.06]],
+  err: [[392, 0, 0.14, 'sawtooth', 0.03, 330], [262, 0.15, 0.24, 'sawtooth', 0.03, 196]],
+  apply: [[523, 0, 0.08, 'sine', 0.05], [659, 0.07, 0.08, 'sine', 0.05], [784, 0.14, 0.08, 'sine', 0.05], [1046, 0.21, 0.2, 'sine', 0.055]],
+  cloud: [[1568, 0, 0.07, 'sine', 0.025], [2093, 0.07, 0.11, 'sine', 0.022]],
+  conflict: [[622, 0, 0.09, 'triangle', 0.055], [466, 0.11, 0.09, 'triangle', 0.055], [622, 0.22, 0.14, 'triangle', 0.055]],
+  busy: [[523, 0, 0.14, 'sine', 0.035]],
+  tick: [[880, 0, 0.035, 'sine', 0.03]]
+};
+/* Notifications repérées par leur clé : leur son prend le pas sur celui de leur type (sauf avertissement et erreur) */
+const NOTIF_KEY_SOUND = { apply: 'apply', autocloud: 'cloud', pull: 'busy', purge: 'busy', fs: 'tick' };
+/* Joue une note de NOTIF_SOUNDS à partir de l'instant t0 */
+function playTone(n, t0) {
+  const t = t0 + n[1];
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = n[3];
+  o.frequency.setValueAtTime(n[0], t);
+  if (n[5]) o.frequency.exponentialRampToValueAtTime(n[5], t + n[2]);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(n[4], t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + n[2]);
+  o.connect(g);
+  g.connect(audioCtx.destination);
+  o.start(t);
+  o.stop(t + n[2] + 0.03);
+}
+/* Son d'une notification : selon sa clé, sinon selon son type (ok, warn, err ou info) */
+function notifySound(kind, key) {
+  if (!soundOn) return;
+  let name = kind === 'ok' || kind === 'warn' || kind === 'err' ? kind : 'info';
+  if (key && key.indexOf('conflict-') === 0) name = 'conflict';
+  else if (key && NOTIF_KEY_SOUND[key] && kind !== 'err' && kind !== 'warn') name = NOTIF_KEY_SOUND[key];
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const t0 = audioCtx.currentTime + 0.04;
+    NOTIF_SOUNDS[name].forEach(n => playTone(n, t0));
+  } catch (e) { /* audio indisponible */ }
+}
 
 document.addEventListener('pointerdown', e => {
   const b = e.target.closest && e.target.closest('button, summary');
@@ -4419,17 +5193,20 @@ projBoot().then(() => {
 
   /* feuilles */
   $('adv-close').onclick = () => closeOv('adv');
-  $('dlg-x').onclick = () => closeOv('dlg');
-  $('t-x').onclick = () => { exitFs(); closeOv('tdlg'); };
+$('dlg-x').onclick = () => closeOv('dlg');
+$('t-x').addEventListener('click', () => {
+  const pane = $('tdlg');
+  if (!pane) return;
+  exitFs();
+  pane.classList.remove('open');
+});
   $('t-fs').onclick = () => {
     const pane = $('tdlg');
     if (pane.classList.contains('fullscreen')) exitFs();
     else enterFs();
   };
-  $('t-exit').onclick = () => exitFs();
-  $('t-exit').onclick = () => exitFs();
-
-  document.querySelectorAll('.ov').forEach(ov => ov.addEventListener('click', e => { if (e.target === ov) { $('tdlg').classList.remove('fullscreen'); closeOv(ov.id); } }));
+/* On supprime les lignes qui faisaient planter le script ($('t-exit')...) */
+document.querySelectorAll('.ov').forEach(ov => ov.addEventListener('click', e => { if (e.target === ov) { exitFs(); closeOv(ov.id); } }));
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
     if (isOpen('tdlg') && $('tdlg').classList.contains('fullscreen')) {
@@ -4561,23 +5338,67 @@ $('qb-marked').onclick = () => {
 const SPLIT_COUNTS = [2, 3, 6, 10, 15, 20];
 const SPLIT_KEY = 'blocs.split.count';
 let splitParts = [], splitCount = 0;
-/* Découpe le code balisé en n parties, sans jamais couper un bloc de premier niveau.
-   Les points de coupe sont les frontières entre blocs de premier niveau. */
+/* Découpe le code balisé en n parties équilibrées en nombre de lignes, sans jamais couper un bloc de premier niveau.
+   Les points de coupe possibles sont les frontières entre blocs de premier niveau ; on choisit ceux qui
+   minimisent l'écart des parties à la taille idéale (programmation dynamique). */
 function splitBalanced(text, n) {
   const { blocks } = parseMarks(text);
   const tops = blocks.filter(b => b.depth === 0).sort((a, b) => a.outerStart - b.outerStart);
   if (tops.length <= 1 || n <= 1) return [text];
   n = Math.min(n, tops.length);
-  const validCuts = tops.slice(0, -1).map(b => b.outerEnd);
-  const m = validCuts.length;
-  const parts = [];
-  let start = 0;
-  for (let i = 1; i < n; i++) {
-    const idx = Math.min(m - 1, Math.floor(i * m / n));
-    parts.push(text.slice(start, validCuts[idx]));
-    start = validCuts[idx];
+
+  /* Frontières : début du texte, fin de chaque bloc de premier niveau sauf le dernier, fin du texte */
+  const pos = [0].concat(tops.slice(0, -1).map(b => b.outerEnd), [text.length]);
+  const M = pos.length - 1;
+
+  /* L[i] : nombre de lignes avant la frontière i */
+  const L = [];
+  let c = 0, at = 0;
+  pos.forEach(p => {
+    for (;;) {
+      const i = text.indexOf('\n', at);
+      if (i < 0 || i >= p) break;
+      c++;
+      at = i + 1;
+    }
+    L.push(c);
+  });
+
+  const ideal = L[M] / n;
+  const dp = [], from = [];
+  for (let k = 0; k <= n; k++) {
+    dp.push(new Float64Array(M + 1).fill(Infinity));
+    from.push(new Int32Array(M + 1).fill(-1));
   }
-  parts.push(text.slice(start));
+  dp[0][0] = 0;
+  for (let k = 1; k <= n; k++) {
+    for (let j = k; j <= M; j++) {
+      for (let i = k - 1; i < j; i++) {
+        if (dp[k - 1][i] === Infinity) continue;
+        const d = L[j] - L[i] - ideal;
+        const cost = dp[k - 1][i] + d * d;
+        if (cost < dp[k][j]) { dp[k][j] = cost; from[k][j] = i; }
+      }
+    }
+  }
+
+  /* Retour en arrière : récupération des points de coupe */
+  const cuts = [];
+  let j = M;
+  for (let k = n; k >= 1; k--) {
+    const i = from[k][j];
+    if (i < 0) return [text];
+    cuts.push(i);
+    j = i;
+  }
+  cuts.reverse();
+
+  const parts = [];
+  for (let k = 0; k < cuts.length; k++) {
+    const a = pos[cuts[k]];
+    const b = k + 1 < cuts.length ? pos[cuts[k + 1]] : text.length;
+    parts.push(text.slice(a, b));
+  }
   return parts;
 }
 function renderSplitDlg() {
@@ -4620,16 +5441,12 @@ function renderSplitDlg() {
 }
 function openSplitDlg() {
   const text = $('src').value;
+  if (!text.trim()) {
+    notify('Collez d\'abord du code', { kind: 'err' });
+    return;
+  }
   const { blocks } = parseMarks(text);
-  if (!blocks.length) {
-    notify('Code non balisé : touchez « Analyser »', { kind: 'err' });
-    return;
-  }
   const maxN = blocks.filter(b => b.depth === 0).length;
-  if (maxN < 2) {
-    notify('Pas assez de blocs de premier niveau pour découper', { kind: 'err' });
-    return;
-  }
   let saved = 0;
   try { saved = parseInt(localStorage.getItem(SPLIT_KEY), 10) || 0; } catch (e) { /* stockage indisponible */ }
   splitCount = (saved >= 2 && saved <= maxN) ? saved : 0;
@@ -4637,6 +5454,10 @@ function openSplitDlg() {
   const q = $('split-q');
   if (q) q.value = '';
   renderSplitDlg();
+  let tab = bsOpt.tab;
+  if (!blocks.length) tab = 'between';
+  else if (maxN < 2 && tab === 'cut') tab = 'blocs';
+  setSplitTab(tab);
   openOv('splitdlg');
 }
 $('split-counts').addEventListener('click', e => {
@@ -4661,11 +5482,533 @@ $('split-parts').addEventListener('click', e => {
   b._t = setTimeout(() => b.classList.remove('copied'), 1200);
 });
 $('split-q').addEventListener('input', () => renderSplitDlg());
+const SPLIT_BS_KEY = 'blocs.split.bs';
+/* Réglages de l'onglet « Chercher par blocs » (mémorisés) */
+let bsOpt = (() => {
+  const d = { tab: 'cut', scope: 'both', cs: false, ww: false, any: false, sub: true, lang: 'all' };
+  try { return Object.assign(d, JSON.parse(localStorage.getItem(SPLIT_BS_KEY) || '{}') || {}); } catch (e) { return d; }
+})();
+/* Noms des blocs décochés dans les résultats (tout est coché par défaut) */
+const bsOff = new Set();
+let bsCache = null, bsRes = [], bsTimer = null;
+function bsSaveOpt() {
+  try { localStorage.setItem(SPLIT_BS_KEY, JSON.stringify(bsOpt)); } catch (e) { /* stockage indisponible */ }
+}
+/* Index des blocs : contenu propre (sans sous-blocs) et contenu complet des blocs de premier niveau, mis en cache tant que le code ne change pas */
+function bsIndex(text) {
+  if (bsCache && bsCache.text === text) return bsCache.items;
+  bsOff.clear();
+  const all = parseMarks(text).blocks;
+  const items = all.map((b, i) => {
+    let own = '', pos = b.outerStart;
+    for (let j = i + 1; j < all.length && all[j].depth > b.depth; j++) {
+      if (all[j].depth === b.depth + 1) {
+        own += text.slice(pos, all[j].outerStart);
+        pos = all[j].outerEnd;
+      }
+    }
+    own += text.slice(pos, b.outerEnd);
+    return { b, own: stripMarks(own), full: b.depth === 0 ? stripMarks(text.slice(b.outerStart, b.outerEnd)) : '' };
+  });
+  bsCache = { text, items };
+  return items;
+}
+function bsRegexes(terms) {
+  return terms.map(t => {
+    const base = t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const flags = bsOpt.cs ? 'g' : 'gi';
+    if (!bsOpt.ww) return new RegExp(base, flags);
+    try { return new RegExp('(?<![\\w$])' + base + '(?![\\w$])', flags); }
+    catch (e) { return new RegExp('\\b' + base + '\\b', flags); }
+  });
+}
+function bsCount(re, s) {
+  return s ? (s.match(re) || []).length : 0;
+}
+/* Cherche les mots dans les blocs. ET : tous les mots ; OU : au moins un. */
+function bsSearch(q) {
+  const terms = q.trim().split(/\s+/).filter(Boolean).slice(0, 6);
+  if (!terms.length) return { terms, res: [], hits: [] };
+  const res = bsRegexes(terms);
+  const items = bsIndex($('src').value);
+  const hits = [];
+  items.forEach(it => {
+    if (!bsOpt.sub && it.b.depth > 0) return;
+    const body = bsOpt.sub ? it.own : it.full;
+    let found = 0, occ = 0;
+    res.forEach(re => {
+      const n = (bsOpt.scope !== 'content' ? bsCount(re, it.b.name) : 0) + (bsOpt.scope !== 'name' ? bsCount(re, body) : 0);
+      if (n) { found++; occ += n; }
+    });
+    if (bsOpt.any ? found > 0 : found === terms.length) hits.push({ b: it.b, body, occ });
+  });
+  return { terms, res, hits };
+}
+/* Texte échappé avec les mots trouvés surlignés */
+function bsMarkHtml(s, res) {
+  const spans = [];
+  res.forEach(re => {
+    re.lastIndex = 0;
+    let m;
+    while ((m = re.exec(s))) {
+      if (!m[0]) { re.lastIndex++; continue; }
+      spans.push([m.index, m.index + m[0].length]);
+    }
+  });
+  spans.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
+  let out = '', pos = 0;
+  spans.forEach(sp => {
+    if (sp[0] >= pos) {
+      out += esc(s.slice(pos, sp[0])) + '<mark>' + esc(s.slice(sp[0], sp[1])) + '</mark>';
+      pos = sp[1];
+    } else if (sp[1] > pos) {
+      out += '<mark>' + esc(s.slice(pos, sp[1])) + '</mark>';
+      pos = sp[1];
+    }
+  });
+  return out + esc(s.slice(pos));
+}
+/* Première ligne du bloc qui contient un des mots, surlignée */
+function bsSnippet(h, res) {
+  if (bsOpt.scope === 'name') return '';
+  const lines = h.body.split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    const t = lines[i].trim();
+    if (!t) continue;
+    let at = -1;
+    res.forEach(re => {
+      re.lastIndex = 0;
+      const m = re.exec(t);
+      re.lastIndex = 0;
+      if (m && (at < 0 || m.index < at)) at = m.index;
+    });
+    if (at < 0) continue;
+    const from = Math.max(0, at - 28);
+    const part = t.slice(from, from + 120);
+    return (from ? '…' : '') + bsMarkHtml(part, res) + (from + 120 < t.length ? '…' : '');
+  }
+  return '';
+}
+function bsChecked() {
+  return bsRes.filter(h => !bsOff.has(h.b.name)).map(h => h.b);
+}
+/* Met à jour le résumé et la barre de copie selon les blocs cochés */
+function bsUpdSel() {
+  const on = bsChecked();
+  const top = topBlocks(on);
+  const chars = top.reduce((s, b) => s + (b.outerEnd - b.outerStart), 0);
+  const lines = top.reduce((s, b) => s + b.lines, 0);
+  const info = $('bs-info');
+  info.className = 'split-info';
+  info.innerHTML = '<b>' + on.length + '</b> / ' + bsRes.length + ' bloc' + (bsRes.length > 1 ? 's' : '') +
+    ' coché' + (on.length > 1 ? 's' : '') + ' · ' + lines + ' l. · ' + Math.max(1, Math.round(chars / 1024)) + ' Ko';
+  $('bs-n').textContent = String(top.length);
+  $('bs-bar').hidden = !top.length;
+}
+function renderBlockSearch() {
+  const box = $('bs-list');
+  if (!box) return;
+  const q = $('bs-q').value.trim();
+  const text = $('src').value;
+  const r = bsSearch(q);
+  const has = r.terms.length > 0;
+  const cnt = { all: r.hits.length, js: 0, css: 0, html: 0 };
+  r.hits.forEach(h => { cnt[h.b.lang]++; });
+  const hits = bsOpt.lang === 'all' ? r.hits : r.hits.filter(h => h.b.lang === bsOpt.lang);
+  bsRes = hits;
+
+  $('bs-scope').innerHTML = [['content', 'Contenu'], ['name', 'Nom'], ['both', 'Les deux']].map(s =>
+    '<button data-s="' + s[0] + '"' + (bsOpt.scope === s[0] ? ' class="on"' : '') + '>' + s[1] + '</button>').join('');
+  $('bs-opts').innerHTML = [
+    ['cs', 'Aa', 'Respecter les majuscules / minuscules', bsOpt.cs],
+    ['ww', 'Mot entier', 'Ne pas trouver le mot à l\'intérieur d\'un autre mot', bsOpt.ww],
+    ['any', bsOpt.any ? 'OU' : 'ET', 'ET : le bloc contient tous les mots · OU : au moins un mot', bsOpt.any],
+    ['sub', 'Sous-blocs', 'Activé : les blocs les plus précis. Désactivé : les blocs de premier niveau entiers', bsOpt.sub]
+  ].map(o => '<button data-o="' + o[0] + '" title="' + esc(o[2]) + '"' + (o[3] ? ' class="on"' : '') + '>' + o[1] + '</button>').join('');
+  $('bs-langs').innerHTML = [['all', 'Tous'], ['js', 'JS'], ['css', 'CSS'], ['html', 'HTML']].map(l =>
+    '<button data-l="' + l[0] + '"' + (bsOpt.lang === l[0] ? ' class="on"' : '') +
+    (has && !cnt[l[0]] && bsOpt.lang !== l[0] ? ' disabled' : '') + '>' + l[1] + (has ? ' ' + cnt[l[0]] : '') + '</button>').join('');
+  /* Compteur d'options modifiées, visible même quand le panneau d'options est replié */
+  const nOpt = (bsOpt.scope !== 'both' ? 1 : 0) + (bsOpt.cs ? 1 : 0) + (bsOpt.ww ? 1 : 0) + (bsOpt.any ? 1 : 0) + (bsOpt.sub ? 0 : 1);
+  $('bs-opt-n').textContent = nOpt ? String(nOpt) : '';
+
+  const info = $('bs-info'), bar = $('bs-bar');
+  $('bs-tools').style.display = hits.length ? '' : 'none';
+  if (!text.includes('#BLOC:')) {
+    info.className = 'split-info warn';
+    info.textContent = 'Code non balisé : touchez « Analyser »';
+    box.innerHTML = '';
+    bar.hidden = true;
+    return;
+  }
+  if (!has) {
+    info.className = 'split-info';
+    info.textContent = 'Tapez un mot : tous les blocs qui le contiennent s\'activent';
+    box.innerHTML = '<div class="empty">Séparez plusieurs mots par un espace (ET / OU).</div>';
+    bar.hidden = true;
+    return;
+  }
+  if (!hits.length) {
+    info.className = 'split-info warn';
+    info.textContent = 'Aucun bloc ne contient « ' + q + ' »';
+    box.innerHTML = '';
+    bar.hidden = true;
+    return;
+  }
+  const shown = hits.slice(0, 300);
+  box.innerHTML = shown.map(h => {
+    const b = h.b, on = !bsOff.has(b.name);
+    const snip = bsSnippet(h, r.res);
+    return '<div class="bk' + (b.depth ? ' nest' : '') + (on ? '' : ' bs-off') + '">' +
+      '<div class="bk-top"><label class="pick"><input type="checkbox" data-bp="' + esc(b.name) + '"' + (on ? ' checked' : '') + '>' +
+      '<span class="bk-nm">' + (bsOpt.scope !== 'content' ? bsMarkHtml(b.name, r.res) : esc(b.name)) + '</span></label></div>' +
+      (snip ? '<div class="bs-snip">' + snip + '</div>' : '') +
+      '<div class="bk-bot"><div class="bk-info"><span class="chipc ' + b.lang + '">' + b.lang + '</span>' + b.lines + ' l. · ' + h.occ + '×</div>' +
+      '<div class="acts" data-n="' + esc(b.name) + '">' +
+      '<button class="ib" data-a="bcopy" aria-label="Copier ce bloc" title="Copier ce bloc"><svg class="ic"><use href="#i-copy"/></svg></button>' +
+      '<button class="ib" data-a="bgoto" aria-label="Aller au bloc" title="Aller au bloc"><svg class="ic"><use href="#i-goto"/></svg></button></div></div></div>';
+  }).join('') + (hits.length > shown.length ? '<div class="empty">… ' + (hits.length - shown.length) + ' autres (inclus dans la copie)</div>' : '');
+  bsUpdSel();
+}
+/* Copie les blocs cochés (sans doublon : un sous-bloc déjà dans un parent coché n'est pas répété) */
+function bsCopy(withAi) {
+  if (!bsCache) return;
+  const src = bsCache.text;
+  const checked = bsChecked();
+  const list = topBlocks(checked);
+  if (!list.length) { notify('Cochez d\'abord des blocs', { kind: 'err' }); return; }
+  const code = list.map(b => src.slice(b.outerStart, b.outerEnd)).join('').replace(/\n$/, '');
+  const f = fenceFor(code);
+  const q = $('bs-q').value.trim();
+  const n = list.length, s = n > 1 ? 's' : '';
+  const extra = checked.length > n ? ' · ' + (checked.length - n) + ' déjà inclus dans un parent' : '';
+  if (!withAi) {
+    copyText('Voici les blocs contenant « ' + q + ' » :\n\n' + f + 'html\n' + code + '\n' + f,
+      n + ' bloc' + s + ' copié' + s + ' ✓' + extra);
+    return;
+  }
+  const head = PROMPT_TEXT.replace(/\n\nJe vais maintenant[\s\S]*$/, '');
+  copyText(head + '\n\nVoici l\'index complet des blocs, puis seulement les blocs utiles à ma demande. Si un autre bloc t\'est nécessaire, demande-le-moi par son nom. Réponds simplement « Prêt », puis attends ma demande.\n\n' +
+    buildIndex(src) + '\n\n' + f + 'html\n' + code + '\n' + f,
+    'Prompt + index + ' + n + ' bloc' + s + ' copiés ✓' + extra);
+}
+function setSplitTab(t, focus) {
+  t = (t === 'blocs' || t === 'between') ? t : 'cut';
+  $('split-pane-cut').hidden = t !== 'cut';
+  $('split-pane-blocs').hidden = t !== 'blocs';
+  $('split-pane-between').hidden = t !== 'between';
+  document.querySelectorAll('#split-tabs button').forEach(b => {
+    const on = b.dataset.t === t;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  const pb = $('split-tabs').parentElement;
+  if (pb) pb.scrollTop = 0;
+  if (t === 'blocs') {
+    renderBlockSearch();
+    if (focus) $('bs-q').focus();
+  } else if (t === 'between') {
+    bwOpen();
+    if (focus && !$('bw-start').value) $('bw-start').focus();
+  }
+}
+$('split-tabs').addEventListener('click', e => {
+  const b = e.target.closest('button[data-t]');
+  if (!b) return;
+  const t = b.dataset.t;
+  bsOpt.tab = (t === 'blocs' || t === 'between') ? t : 'cut';
+  bsSaveOpt();
+  setSplitTab(bsOpt.tab, true);
+});
+$('bs-q').addEventListener('input', () => {
+  clearTimeout(bsTimer);
+  bsTimer = setTimeout(() => { bsOff.clear(); renderBlockSearch(); }, 120);
+});
+$('bs-q').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); $('bs-q').blur(); }
+});
+/* Filtres : zone de recherche, options, langage */
+$('split-pane-blocs').addEventListener('click', e => {
+  const b = e.target.closest('button[data-s], button[data-o], button[data-l]');
+  if (!b || b.disabled) return;
+  if (b.dataset.s) bsOpt.scope = b.dataset.s;
+  else if (b.dataset.o) bsOpt[b.dataset.o] = !bsOpt[b.dataset.o];
+  else bsOpt.lang = b.dataset.l;
+  bsSaveOpt();
+  bsOff.clear();
+  renderBlockSearch();
+  buzz(8);
+});
+$('bs-list').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-a]');
+  if (!btn) return;
+  const name = btn.parentElement.dataset.n;
+  const h = bsRes.find(x => x.b.name === name);
+  if (!h || !bsCache) return;
+  if (btn.dataset.a === 'bcopy') copyText(bsCache.text.slice(h.b.outerStart, h.b.outerEnd), 'Bloc copié ✓');
+  else if (btn.dataset.a === 'bgoto') { closeOv('splitdlg'); gotoBlock(name); }
+});
+$('bs-list').addEventListener('change', e => {
+  const c = e.target.closest('input[data-bp]');
+  if (!c) return;
+  if (c.checked) bsOff.delete(c.dataset.bp); else bsOff.add(c.dataset.bp);
+  const card = c.closest('.bk');
+  if (card) card.classList.toggle('bs-off', !c.checked);
+  bsUpdSel();
+});
+$('bs-all').onclick = () => { bsOff.clear(); renderBlockSearch(); };
+$('bs-none').onclick = () => { bsRes.forEach(h => bsOff.add(h.b.name)); renderBlockSearch(); };
+$('bs-copy').onclick = () => bsCopy(false);
+$('bs-copy-ai').onclick = () => bsCopy(true);
+const SPLIT_BW_KEY = 'blocs.split.bw';
+/* Réglages de l'onglet « Repères » (mémorisés) : s = début, e = fin */
+let bwOpt = (() => {
+  const d = { s: '', e: '', inc: true, cs: false, rx: false, clean: false };
+  try { return Object.assign(d, JSON.parse(localStorage.getItem(SPLIT_BW_KEY) || '{}') || {}); } catch (e) { return d; }
+})();
+/* Passages décochés (par numéro) : tout est coché par défaut */
+const bwOff = new Set();
+let bwRes = [], bwText = '', bwTimer = null, bwCapped = false;
+function bwSave() {
+  try { localStorage.setItem(SPLIT_BW_KEY, JSON.stringify(bwOpt)); } catch (e) { /* stockage indisponible */ }
+}
+/* Texte tapé → motif. Mode normal : \n et \t deviennent des caractères, le reste est cherché tel quel. */
+function bwPattern(s) {
+  if (bwOpt.rx) return s;
+  return s.replace(/\\n/g, '\n').replace(/\\t/g, '\t').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+/* Cherche chaque « début … fin » (premier repère de fin après le début, sans chevauchement) */
+function bwSearch(text) {
+  const S = bwOpt.s, E = bwOpt.e;
+  if (!S || !E) return { ready: false, res: [], err: '', why: '', capped: false };
+  let reS, reE;
+  try {
+    const fl = 'g' + (bwOpt.cs ? '' : 'i') + (bwOpt.rx ? 'm' : '');
+    reS = new RegExp(bwPattern(S), fl);
+    reE = new RegExp(bwPattern(E), fl);
+  } catch (e) {
+    return { ready: true, res: [], err: e.message, why: '', capped: false };
+  }
+  const res = [];
+  let pos = 0, why = '', capped = false;
+  while (pos <= text.length) {
+    reS.lastIndex = pos;
+    const m = reS.exec(text);
+    if (!m) { if (!res.length) why = 'start'; break; }
+    const me = m.index + m[0].length;
+    reE.lastIndex = me;
+    const n = reE.exec(text);
+    if (!n) { why = 'end'; break; }
+    const ne = n.index + n[0].length;
+    const a = bwOpt.inc ? m.index : me;
+    const b = bwOpt.inc ? ne : n.index;
+    if (b > a) {
+      if (res.length >= 500) { capped = true; break; }
+      res.push({ s: a, e: b });
+    }
+    pos = Math.max(ne, m.index + 1);
+  }
+  return { ready: true, res, err: '', why: res.length ? '' : why, capped };
+}
+/* Texte d'un passage tel qu'il sera copié */
+function bwTake(x) {
+  const t = bwText.slice(x.s, x.e);
+  return bwOpt.clean ? stripMarks(t) : t;
+}
+/* Aperçu : première ligne, dernière ligne, et « ⋯ » entre les deux si le passage est long */
+function bwSnippet(t) {
+  const L = t.split('\n').map(x => x.trim()).filter(Boolean);
+  if (!L.length) return '(vide)';
+  const cut = s => s.length > 110 ? s.slice(0, 110) + '…' : s;
+  if (L.length === 1) return cut(L[0]);
+  if (L.length === 2) return cut(L[0]) + '\n' + cut(L[1]);
+  return cut(L[0]) + '\n⋯\n' + cut(L[L.length - 1]);
+}
+/* Résumé et barre de copie selon les passages cochés */
+function bwUpdSel() {
+  const on = bwRes.filter((x, i) => !bwOff.has(i));
+  const lines = on.reduce((s, x) => s + x.lines, 0);
+  const chars = on.reduce((s, x) => s + (x.e - x.s), 0);
+  const info = $('bw-info');
+  info.className = 'split-info';
+  info.innerHTML = '<b>' + on.length + '</b> / ' + bwRes.length + (bwCapped ? '+' : '') + ' passage' + (bwRes.length > 1 ? 's' : '') +
+    ' coché' + (on.length > 1 ? 's' : '') + ' · ' + lines + ' l. · ' + Math.max(1, Math.round(chars / 1024)) + ' Ko';
+  $('bw-n').textContent = String(on.length);
+  $('bw-bar').hidden = !on.length;
+}
+function renderBetween() {
+  const box = $('bw-list');
+  if (!box) return;
+  $('bw-opts').innerHTML = [
+    ['inc', 'Avec repères', 'Inclure le début et la fin dans le texte copié', bwOpt.inc],
+    ['cs', 'Aa', 'Respecter les majuscules / minuscules', bwOpt.cs],
+    ['rx', 'Regex', 'Début et fin sont des expressions régulières', bwOpt.rx],
+    ['clean', 'Sans #BLOC', 'Retirer les marqueurs de blocs du texte copié', bwOpt.clean]
+  ].map(o => '<button data-o="' + o[0] + '" title="' + esc(o[2]) + '"' + (o[3] ? ' class="on"' : '') + '>' + o[1] + '</button>').join('');
+
+  const info = $('bw-info'), bar = $('bw-bar');
+  const text = $('src').value;
+  bwRes = [];
+  bwText = text;
+  bwCapped = false;
+  bar.hidden = true;
+  $('bw-tools').style.display = 'none';
+  if (!text.trim()) {
+    info.className = 'split-info warn';
+    info.textContent = 'Aucun code à parcourir';
+    box.innerHTML = '';
+    return;
+  }
+  const r = bwSearch(text);
+  if (!r.ready) {
+    info.className = 'split-info';
+    info.textContent = 'Tapez un début et une fin · « \\n » = retour à la ligne';
+    box.innerHTML = '<div class="empty">Tous les passages entre les deux repères s\'afficheront ici.</div>';
+    return;
+  }
+  if (r.err) {
+    info.className = 'split-info warn';
+    info.textContent = 'Expression invalide : ' + r.err;
+    box.innerHTML = '';
+    return;
+  }
+  if (!r.res.length) {
+    info.className = 'split-info warn';
+    info.textContent = r.why === 'start' ? 'Début introuvable' : r.why === 'end' ? 'Début trouvé, mais aucune fin après lui' : 'Aucun passage trouvé';
+    box.innerHTML = '';
+    return;
+  }
+  /* Numéro de ligne et nombre de lignes de chaque passage */
+  let ln = 1, at = 0;
+  r.res.forEach(x => {
+    for (;;) {
+      const i = text.indexOf('\n', at);
+      if (i < 0 || i >= x.s) break;
+      ln++;
+      at = i + 1;
+    }
+    x.line = ln;
+    x.lines = (text.slice(x.s, x.e).match(/\n/g) || []).length + 1;
+  });
+  bwRes = r.res;
+  bwCapped = r.capped;
+  $('bw-tools').style.display = '';
+  const shown = r.res.slice(0, 200);
+  box.innerHTML = shown.map((x, i) => {
+    const on = !bwOff.has(i);
+    return '<div class="bk' + (on ? '' : ' bs-off') + '">' +
+      '<div class="bk-top"><label class="pick"><input type="checkbox" data-wp="' + i + '"' + (on ? ' checked' : '') + '>' +
+      '<span class="bk-nm">Passage ' + (i + 1) + ' · ligne ' + x.line + '</span></label></div>' +
+      '<div class="bs-snip">' + esc(bwSnippet(bwTake(x))) + '</div>' +
+      '<div class="bk-bot"><div class="bk-info">' + x.lines + ' l. · ' + (x.e - x.s) + ' car.</div>' +
+      '<div class="acts" data-i="' + i + '">' +
+      '<button class="ib" data-a="wcopy" aria-label="Copier ce passage" title="Copier ce passage"><svg class="ic"><use href="#i-copy"/></svg></button>' +
+      '<button class="ib" data-a="wgoto" aria-label="Aller au passage" title="Aller au passage"><svg class="ic"><use href="#i-goto"/></svg></button></div></div></div>';
+  }).join('') + (r.res.length > shown.length ? '<div class="empty">… ' + (r.res.length - shown.length) + ' autres (inclus dans la copie)</div>' : '');
+  bwUpdSel();
+}
+/* Ouverture de l'onglet : remet les derniers repères dans les champs puis cherche */
+function bwOpen() {
+  const a = $('bw-start'), b = $('bw-end');
+  if (a.value !== bwOpt.s) a.value = bwOpt.s;
+  if (b.value !== bwOpt.e) b.value = bwOpt.e;
+  bwOff.clear();
+  renderBetween();
+}
+function bwOnInput() {
+  bwOpt.s = $('bw-start').value;
+  bwOpt.e = $('bw-end').value;
+  bwSave();
+  clearTimeout(bwTimer);
+  bwTimer = setTimeout(() => { bwOff.clear(); renderBetween(); }, 150);
+}
+/* Copie les passages cochés, séparés par une ligne vide */
+function bwCopy() {
+  const list = bwRes.filter((x, i) => !bwOff.has(i));
+  if (!list.length) { notify('Cochez d\'abord des passages', { kind: 'err' }); return; }
+  const n = list.length;
+  copyText(list.map(x => bwTake(x)).join('\n\n'), n + ' passage' + (n > 1 ? 's' : '') + ' copié' + (n > 1 ? 's' : '') + ' ✓');
+}
+function bwGoto(x) {
+  const ta = $('src');
+  closeOv('splitdlg');
+  const line = bwText.slice(0, x.s).split('\n').length - 1;
+  ta.scrollTop = Math.max(0, line * codeFs * 1.5 - 30);
+  ta.setSelectionRange(x.s, x.e);
+}
+$('bw-start').addEventListener('input', bwOnInput);
+$('bw-end').addEventListener('input', bwOnInput);
+$('bw-start').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); $('bw-end').focus(); }
+});
+$('bw-end').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); $('bw-end').blur(); }
+});
+/* Raccourcis : en mode Regex, les repères sont échappés pour rester valides */
+$('bw-presets').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const fix = v => (bwOpt.rx && v !== '\\n') ? v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') : v;
+  if (b.dataset.s !== undefined) $('bw-start').value = fix(b.dataset.s);
+  if (b.dataset.e !== undefined) $('bw-end').value = fix(b.dataset.e);
+  bwOnInput();
+  buzz(8);
+});
+$('bw-opts').addEventListener('click', e => {
+  const b = e.target.closest('button[data-o]');
+  if (!b) return;
+  bwOpt[b.dataset.o] = !bwOpt[b.dataset.o];
+  bwSave();
+  bwOff.clear();
+  renderBetween();
+  buzz(8);
+});
+$('bw-list').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-a]');
+  if (!btn) return;
+  const x = bwRes[parseInt(btn.parentElement.dataset.i, 10)];
+  if (!x) return;
+  if (btn.dataset.a === 'wcopy') copyText(bwTake(x), 'Passage copié ✓');
+  else if (btn.dataset.a === 'wgoto') bwGoto(x);
+});
+$('bw-list').addEventListener('change', e => {
+  const c = e.target.closest('input[data-wp]');
+  if (!c) return;
+  const i = parseInt(c.dataset.wp, 10);
+  if (c.checked) bwOff.delete(i); else bwOff.add(i);
+  const card = c.closest('.bk');
+  if (card) card.classList.toggle('bs-off', !c.checked);
+  bwUpdSel();
+});
+$('bw-all').onclick = () => { bwOff.clear(); renderBetween(); };
+$('bw-none').onclick = () => { bwRes.forEach((x, i) => bwOff.add(i)); renderBetween(); };
+$('bw-copy').onclick = bwCopy;
 $('splitdlg-x').onclick = () => closeOv('splitdlg');
-$('qb-prompt').onclick = () => copyText(PROMPT_TEXT, 'Prompt copié ✓');
 $('qb-all').onclick = () => copyAllForAI();
 $('qb-proj').onclick = () => { closeOv('adv'); renderCloudDialog(); openOv('clouddlg'); };
 $('qb-need').onclick = copyRequested;
+/* Raccourci Prompt : ouvre / ferme les deux choix supplémentaires (Index, Rappel) au-dessus du bouton */
+function setPromptPop(on) {
+  $('qb-pop').hidden = !on;
+  $('qb-prompt-wrap').classList.toggle('open', on);
+  $('qb-prompt').setAttribute('aria-expanded', on ? 'true' : 'false');
+}
+/* Premier appui : déploie les choix. Appui quand ils sont déployés : copie le prompt seul. */
+$('qb-prompt').onclick = () => {
+  if ($('qb-pop').hidden) { setPromptPop(true); return; }
+  setPromptPop(false);
+  copyText(PROMPT_TEXT, 'Prompt copié ✓');
+};
+$('qb-index').onclick = () => {
+  setPromptPop(false);
+  if (!parseMarks($('src').value).blocks.length) { notify('Code non balisé : touchez « Analyser »', { kind: 'err' }); return; }
+  copyText(buildIndex($('src').value), 'Index copié ✓');
+};
+$('qb-remind').onclick = () => { setPromptPop(false); copyText(REMIND_TEXT, 'Rappel copié ✓'); };
+/* Un appui ailleurs referme les choix du raccourci Prompt */
+document.addEventListener('click', e => {
+  if (!$('qb-pop').hidden && !e.target.closest('#qb-prompt-wrap')) setPromptPop(false);
+});
 /* Dessine la liste des projets dans la modale de sélection (cartes cliquables) */
 function renderProjSel() {
   $('plist3').innerHTML = projects.list.map(p =>
@@ -4695,6 +6038,341 @@ function renderLevelSel() {
     (n === cur ? '<span class="psel-badge">actif</span>' : '') +
     '</div>').join('');
 }
+/* Liaison projet Bcode → dépôt GitHub Pages : { idProjet: { owner, name } } */
+const GH_PAGES_KEY = 'blocs.gh.pages';
+let ghBusy = false, ghLP = false, ghLPTimer = null, ghDrainT = null, ghRepos = null, ghLoadId = 0;
+const ghSleep = ms => new Promise(r => setTimeout(r, ms));
+function ghLinkGet(id) {
+  try {
+    const m = JSON.parse(localStorage.getItem(GH_PAGES_KEY) || '{}') || {};
+    const l = m[id];
+    return l && l.owner && l.name ? l : null;
+  } catch (e) { return null; }
+}
+function ghLinkSet(id, link) {
+  try {
+    const m = JSON.parse(localStorage.getItem(GH_PAGES_KEY) || '{}') || {};
+    if (link) m[id] = { owner: link.owner, name: link.name }; else delete m[id];
+    localStorage.setItem(GH_PAGES_KEY, JSON.stringify(m));
+  } catch (e) { /* stockage indisponible */ }
+}
+/* Point vert et infobulle : le projet actif est-il lié à un dépôt ? */
+function ghSyncBtn() {
+  const b = $('b-github');
+  if (!b) return;
+  const l = ghLinkGet(projects.cur);
+  b.classList.toggle('linked', !!l);
+  b.title = l ? 'Mettre à jour ' + l.owner + '/' + l.name + ' (appui long : changer de dépôt)' : 'GitHub : choisir un dépôt';
+  b.setAttribute('aria-label', b.title);
+}
+/* Appel à l'API GitHub avec le token Bcode. 404 renvoyé sans erreur ; les autres échecs lèvent un message clair. */
+async function ghReq(method, path, body) {
+  const token = cloudToken.get();
+  if (!token) throw new Error('Aucun token GitHub enregistré.');
+  const ctl = new AbortController();
+  const tm = setTimeout(() => ctl.abort(), 30000);
+  try {
+    const opts = {
+      method: method,
+      headers: { 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + token, 'X-GitHub-Api-Version': '2022-11-28' },
+      cache: 'no-store',
+      signal: ctl.signal
+    };
+    if (body !== undefined) { opts.body = JSON.stringify(body); opts.headers['Content-Type'] = 'application/json'; }
+    const res = await fetch(CLOUD_REPO.api + path, opts);
+    let data = null;
+    try { data = res.status === 204 ? null : await res.json(); } catch (e) { /* réponse non JSON */ }
+    if (!res.ok && res.status !== 404) {
+      let msg = (data && data.message) || ('GitHub HTTP ' + res.status);
+      if (res.status === 401) msg = 'Token GitHub invalide ou expiré.';
+      else if (res.status === 403) msg = 'Accès refusé par GitHub (' + msg + ') : le token doit avoir le droit « Contents » en écriture sur ce dépôt.';
+      const err = new Error(msg);
+      err.status = res.status;
+      throw err;
+    }
+    return { ok: res.ok, status: res.status, data: data };
+  } catch (e) {
+    if (e.name === 'AbortError') throw new Error('GitHub ne répond pas (délai dépassé).');
+    if (e instanceof TypeError) throw new Error('Réseau indisponible : impossible de joindre GitHub.');
+    throw e;
+  } finally {
+    clearTimeout(tm);
+  }
+}
+/* Tous les dépôts du compte où le token peut écrire (archivés exclus), les plus récents d'abord */
+async function ghListRepos() {
+  const all = [];
+  for (let page = 1; page <= 6; page++) {
+    const r = await ghReq('GET', '/user/repos?per_page=100&sort=pushed&affiliation=owner,collaborator,organization_member&page=' + page);
+    const arr = Array.isArray(r.data) ? r.data : [];
+    arr.forEach(x => {
+      if (x.archived || (x.permissions && x.permissions.push === false)) return;
+      all.push({ owner: x.owner.login, name: x.name, priv: !!x.private, pages: !!x.has_pages });
+    });
+    if (arr.length < 100) break;
+  }
+  return all;
+}
+function renderGhDlg() {
+  const box = $('gh-list');
+  const cur = ghLinkGet(projects.cur);
+  const q = $('gh-q').value.trim().toLowerCase();
+  $('gh-unlink').style.display = cur ? '' : 'none';
+  if (!ghRepos) return;
+  const list = ghRepos.filter(r => !q || (r.owner + '/' + r.name).toLowerCase().includes(q));
+  if (!list.length) {
+    box.innerHTML = '<div class="empty">' + (ghRepos.length ? 'Aucun dépôt ne correspond.' : 'Aucun dépôt accessible avec ce token.') + '</div>';
+    return;
+  }
+  box.innerHTML = list.map(r => {
+    const on = cur && cur.owner === r.owner && cur.name === r.name;
+    return '<div class="psel-item' + (on ? ' on' : '') + '" data-o="' + esc(r.owner) + '" data-n="' + esc(r.name) + '" role="button" tabindex="0">' +
+      '<span class="psel-nm">' + esc(r.name) + '<small>' + esc(r.owner) + '</small></span>' +
+      (r.pages ? '<span class="psel-badge">Pages</span>' : '') +
+      (r.priv ? '<span class="psel-badge">privé</span>' : '') +
+      (on ? '<span class="psel-badge">lié</span>' : '') + '</div>';
+  }).join('');
+}
+async function loadGhRepos() {
+  const my = ++ghLoadId;
+  ghRepos = null;
+  $('gh-list').innerHTML = '<div class="status">Chargement des dépôts…</div>';
+  try {
+    const list = await ghListRepos();
+    if (my !== ghLoadId) return;
+    ghRepos = list;
+    renderGhDlg();
+  } catch (e) {
+    if (my !== ghLoadId) return;
+    $('gh-list').innerHTML = '<div class="note err">' + esc(e.message) + '</div>';
+  }
+}
+function openGhDlg() {
+  if (!cloudToken.get()) {
+    notify('GitHub non connecté : ajoute ton token dans Projets.', {
+      kind: 'warn',
+      actions: [{ label: 'Connecter', fn: () => { renderCloudDialog(); openOv('clouddlg'); } }]
+    });
+    return;
+  }
+  const p = projects.list.find(x => x.id === projects.cur);
+  $('gh-note').textContent = 'Choisis le dépôt du projet « ' + (p ? p.name : '') + ' ». Ensuite, le bouton GitHub y envoie le code final dans index.html. Seuls les dépôts autorisés par ton token apparaissent.';
+  $('gh-q').value = '';
+  openOv('ghdlg');
+  if (ghRepos) renderGhDlg(); else loadGhRepos();
+}
+function ghFill(n) {
+  $('b-github').style.setProperty('--fill', String(Math.max(0, Math.min(100, Math.round(n)))));
+}
+function ghState(cls) {
+  const b = $('b-github');
+  b.classList.remove('busy', 'done', 'fail');
+  if (cls) b.classList.add(cls);
+}
+/* Le liquide redescend doucement, puis le bouton retrouve son état normal */
+function ghDrain(delay) {
+  clearTimeout(ghDrainT);
+  ghDrainT = setTimeout(() => {
+    ghFill(0);
+    ghDrainT = setTimeout(() => { if (!ghBusy) ghState(''); }, 800);
+  }, delay);
+}
+/* Le niveau monte vers « to » de plus en plus lentement tant que GitHub travaille */
+function ghCreep(from, to, tau, t0) {
+  ghFill(from + (to - from) * (1 - Math.exp(-(Date.now() - t0) / (tau * 1000))));
+}
+function ghDecode(b64) {
+  const bin = atob(b64.replace(/\s/g, ''));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder('utf-8').decode(bytes);
+}
+function ghEncode(text) {
+  const bytes = new TextEncoder().encode(text);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+/* Fichier actuel dans le dépôt : { sha, text } ou null s'il n'existe pas encore */
+async function ghGetIndex(repoPath, file, branch) {
+  const r = await ghReq('GET', repoPath + '/contents/' + file + '?ref=' + encodeURIComponent(branch));
+  if (r.status === 404 || !r.data) return null;
+  let b64 = r.data.content || '';
+  if (!b64 && r.data.sha && r.data.size > 0) {
+    /* Plus de 1 Mo : l'API « contents » ne renvoie pas le contenu, on passe par « blobs » */
+    const bl = await ghReq('GET', repoPath + '/git/blobs/' + r.data.sha);
+    b64 = (bl.data && bl.data.content) || '';
+  }
+  return { sha: r.data.sha, text: b64 ? ghDecode(b64) : '' };
+}
+/* Écrit le fichier (un seul nouvel essai si GitHub signale que le fichier a changé entre-temps) ; renvoie le sha du commit */
+async function ghPutIndex(repoPath, file, branch, code, sha) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const body = { message: 'Bcode : mise à jour de ' + file, content: ghEncode(code), branch: branch };
+    if (sha) body.sha = sha;
+    try {
+      const r = await ghReq('PUT', repoPath + '/contents/' + file, body);
+      return r.data.commit.sha;
+    } catch (e) {
+      if (attempt === 0 && (e.status === 409 || e.status === 422)) {
+        const cur = await ghGetIndex(repoPath, file, branch);
+        sha = cur ? cur.sha : null;
+        continue;
+      }
+      throw e;
+    }
+  }
+}
+/* Attend que GitHub Pages ait construit exactement ce commit (niveau 36 → 78) */
+async function ghWaitBuild(repoPath, commit) {
+  const t0 = Date.now();
+  let none = 0;
+  while (Date.now() - t0 < 240000) {
+    const r = await ghReq('GET', repoPath + '/pages/builds/latest');
+    const d = r.data;
+    if (r.ok && d) {
+      none = 0;
+      if (d.commit === commit) {
+        if (d.status === 'built') return;
+        if (d.status === 'errored') throw new Error('GitHub Pages a échoué : ' + ((d.error && d.error.message) || 'erreur de construction') + '.');
+      }
+    } else if (++none >= 6) {
+      return;
+    }
+    ghCreep(36, 78, 35, t0);
+    await ghSleep(2500);
+  }
+  throw new Error('La construction GitHub Pages dépasse 4 minutes : regarde l\'onglet Actions du dépôt.');
+}
+/* Attend que l'adresse publique serve exactement le nouveau code (niveau 78 → 98). Renvoie 'ok', 'timeout' ou 'blocked'. */
+async function ghWaitLive(url, code, maxMs) {
+  const norm = s => String(s).replace(/\r\n/g, '\n').trim();
+  const want = norm(code);
+  const t0 = Date.now();
+  let fails = 0;
+  while (Date.now() - t0 < maxMs) {
+    try {
+      const res = await fetch(url + (url.includes('?') ? '&' : '?') + 'bcode=' + Date.now(), { cache: 'no-store' });
+      fails = 0;
+      if (res.ok && norm(await res.text()) === want) return 'ok';
+    } catch (e) {
+      if (++fails >= 3) return 'blocked';
+    }
+    ghCreep(78, 98, 40, t0);
+    await ghSleep(3000);
+  }
+  return 'timeout';
+}
+async function ghEnablePages(link, branch) {
+  try {
+    const r = await ghReq('POST', '/repos/' + link.owner + '/' + link.name + '/pages', { source: { branch: branch, path: '/' } });
+    if (r.ok) notify('GitHub Pages activé : attends 1 à 2 minutes, puis retouche le bouton GitHub.', { kind: 'ok', ms: 7000 });
+    else notify('Impossible d\'activer GitHub Pages ici (Réglages › Pages du dépôt).', { kind: 'warn' });
+  } catch (e) {
+    notify('Activation de GitHub Pages impossible : ' + e.message, { kind: 'err', ms: 0 });
+  }
+}
+/* Bouton GitHub : envoie le code final dans index.html du dépôt lié, puis attend que l'adresse GitHub Pages serve la nouvelle version */
+async function ghPagesPush() {
+  if (ghBusy) return;
+  if (!cloudToken.get()) { openGhDlg(); return; }
+  const link = ghLinkGet(projects.cur);
+  if (!link) { openGhDlg(); return; }
+  const code = stripMarks($('src').value);
+  if (!code.trim()) { notify('Aucun code à envoyer', { kind: 'err' }); return; }
+  clearTimeout(ghDrainT);
+  ghBusy = true;
+  ghState('busy');
+  ghFill(6);
+  const repoPath = '/repos/' + link.owner + '/' + link.name;
+  const open = url => ({ label: 'Ouvrir', fn: () => window.open(url, '_blank', 'noopener') });
+  let ok = false;
+  try {
+    const rp = await ghReq('GET', repoPath);
+    if (rp.status === 404) throw new Error('Dépôt « ' + link.owner + '/' + link.name + ' » introuvable : relie-en un autre (appui long sur GitHub).');
+    if (rp.data.permissions && rp.data.permissions.push === false) throw new Error('Le token n\'a pas le droit d\'écrire dans ce dépôt.');
+    ghFill(12);
+    /* Où GitHub Pages lit le site : branche et dossier de la source (sinon branche par défaut, racine) */
+    const pg = await ghReq('GET', repoPath + '/pages');
+    const pagesOn = pg.status !== 404 && !!pg.data;
+    const src = pagesOn && pg.data.source ? pg.data.source : null;
+    const branch = (src && src.branch) || rp.data.default_branch || 'main';
+    const file = src && src.path === '/docs' ? 'docs/index.html' : 'index.html';
+    ghFill(18);
+    const cur = await ghGetIndex(repoPath, file, branch);
+    const same = !!cur && cur.text.replace(/\r\n/g, '\n') === code.replace(/\r\n/g, '\n');
+    let commit = '';
+    if (!same) {
+      ghFill(26);
+      commit = await ghPutIndex(repoPath, file, branch, code, cur ? cur.sha : null);
+    }
+    ghFill(36);
+    if (!pagesOn) {
+      ok = true;
+      ghFill(100);
+      ghState('done');
+      notify('Code envoyé dans ' + link.owner + '/' + link.name + ', mais GitHub Pages n\'est pas activé sur ce dépôt.', {
+        kind: 'warn', ms: 0,
+        actions: [{ label: 'Activer Pages', fn: () => ghEnablePages(link, branch) }]
+      });
+      return;
+    }
+    const url = pg.data.html_url || ('https://' + link.owner + '.github.io/' + link.name + '/');
+    if (!same && pg.data.build_type !== 'workflow') await ghWaitBuild(repoPath, commit);
+    ghFill(78);
+    const live = await ghWaitLive(url, code, same ? 15000 : 150000);
+    ghFill(100);
+    ghState('done');
+    ok = true;
+    buzz([18, 40, 18]);
+    if (live === 'ok') notify((same ? 'Déjà à jour' : 'Site mis à jour') + ' ✓ ' + url.replace(/^https?:\/\//, ''), { kind: 'ok', ms: 7000, actions: [open(url)] });
+    else if (live === 'blocked') notify('Code envoyé et construit ✓ (vérification directe de l\'adresse impossible).', { kind: 'ok', ms: 7000, actions: [open(url)] });
+    else notify('Code envoyé ✓ mais l\'adresse n\'affiche pas encore la nouvelle version (cache GitHub) : réessaie dans une minute.', { kind: 'warn', ms: 9000, actions: [open(url)] });
+  } catch (e) {
+    ghState('fail');
+    notify('GitHub : ' + e.message, { kind: 'err', ms: 0 });
+  } finally {
+    ghBusy = false;
+    ghDrain(ok ? 1800 : 1200);
+    ghSyncBtn();
+  }
+}
+/* Appui court : envoyer (ou choisir le dépôt la première fois). Appui long : changer de dépôt. */
+$('b-github').addEventListener('click', () => {
+  if (ghLP) return;
+  ghPagesPush();
+});
+$('b-github').addEventListener('pointerdown', () => {
+  ghLP = false;
+  clearTimeout(ghLPTimer);
+  ghLPTimer = setTimeout(() => { ghLP = true; buzz(20); openGhDlg(); }, 650);
+});
+['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => $('b-github').addEventListener(ev, () => {
+  clearTimeout(ghLPTimer);
+  if (ghLP) setTimeout(() => { ghLP = false; }, 60);
+}));
+$('b-github').addEventListener('contextmenu', e => e.preventDefault());
+$('gh-list').addEventListener('click', e => {
+  const it = e.target.closest('.psel-item');
+  if (!it) return;
+  const link = { owner: it.dataset.o, name: it.dataset.n };
+  ghLinkSet(projects.cur, link);
+  ghSyncBtn();
+  closeOv('ghdlg');
+  notify('Lié à ' + link.owner + '/' + link.name, { kind: 'ok', ms: 6000, actions: [{ label: 'Mettre à jour maintenant', fn: () => ghPagesPush() }] });
+});
+$('gh-q').addEventListener('input', renderGhDlg);
+$('gh-reload').onclick = loadGhRepos;
+$('gh-unlink').onclick = () => {
+  ghLinkSet(projects.cur, null);
+  ghSyncBtn();
+  renderGhDlg();
+  notify('Projet délié : le bouton GitHub redemandera un dépôt.', { kind: 'ok', ms: 3000 });
+};
+$('ghdlg-x').onclick = () => closeOv('ghdlg');
+$('ghdlg').addEventListener('click', e => { if (e.target === $('ghdlg')) closeOv('ghdlg'); });
+ghSyncBtn();
+setInterval(ghSyncBtn, 2000);
 $('b-level-open').onclick = () => { renderLevelSel(); openOv('levelsel'); };
 $('levelsel-x').onclick = () => closeOv('levelsel');
 $('lvlist').addEventListener('click', e => {
@@ -4784,7 +6462,99 @@ $('src').addEventListener('input', () => { cancelAnimationFrame(highlight._r); h
 $('src').addEventListener('scroll', () => { if (hlLines.length) hlPaint(false); }, { passive: true });
 /* Rétablir, projets, coloration, vibrations */
 $('b-redo-top').onclick = redoLast;
-$('proj-bar').onclick = () => { renderCloudDialog(); openOv('clouddlg'); };
+$('proj-bar').onclick = (e) => {
+  if (e.target.closest('.search-inline')) return;
+  renderCloudDialog();
+  openOv('clouddlg');
+};
+let searchHits = [], searchIdx = -1;
+function doSearch(dir, focusTa) {
+  const ta = $('src'), q = $('code-q').value;
+  const cnt = $('search-count');
+  const prev = $('search-prev'), next = $('search-next');
+  
+  if (!q) {
+    cnt.textContent = '';
+    prev.disabled = true;
+    next.disabled = true;
+    if (searchHits.length) {
+      searchHits = [];
+      searchIdx = -1;
+      const pos = ta.selectionStart;
+      ta.setSelectionRange(pos, pos);
+    }
+    return;
+  }
+  
+  const text = ta.value;
+  const lower = text.toLowerCase();
+  const qLower = q.toLowerCase();
+  
+  /* Si le texte a changé ou si on relance depuis zéro, on recalcule */
+  if (searchHits.length === 0 || searchHits[0].q !== q || searchHits[0].len !== text.length) {
+    searchHits = [];
+    let i = lower.indexOf(qLower);
+    while (i !== -1) {
+      searchHits.push({ i, q, len: text.length });
+      i = lower.indexOf(qLower, i + 1);
+    }
+  }
+  
+  if (searchHits.length === 0) {
+    cnt.textContent = '0';
+    prev.disabled = true;
+    next.disabled = true;
+    return;
+  }
+  
+  prev.disabled = false;
+  next.disabled = false;
+  
+  /* Trouver où on en est par rapport à la sélection actuelle */
+  if (searchIdx === -1 || searchHits[searchIdx].len !== text.length) {
+    let start = ta.selectionStart;
+    if (dir === -1) {
+      let best = -1;
+      for (let k = 0; k < searchHits.length; k++) {
+        if (searchHits[k].i < start) best = k; else break;
+      }
+      searchIdx = best === -1 ? searchHits.length - 1 : best;
+    } else {
+      searchIdx = 0;
+      for (let k = 0; k < searchHits.length; k++) {
+        if (searchHits[k].i >= start) { searchIdx = k; break; }
+      }
+    }
+  } else {
+    searchIdx += dir;
+    if (searchIdx < 0) searchIdx = searchHits.length - 1;
+    if (searchIdx >= searchHits.length) searchIdx = 0;
+  }
+  
+  const hit = searchHits[searchIdx];
+  cnt.textContent = (searchIdx + 1) + '/' + searchHits.length;
+  
+  if (focusTa) ta.focus();
+  ta.setSelectionRange(hit.i, hit.i + q.length);
+  
+  /* Centrer dans la vue */
+  const linesBefore = text.slice(0, hit.i).split('\n').length;
+  const LH = codeFs * 1.5;
+  ta.scrollTop = Math.max(0, (linesBefore - 3) * LH);
+}
+$('code-q').addEventListener('input', () => { searchIdx = -1; doSearch(1, false); });
+$('code-q').addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    doSearch(e.shiftKey ? -1 : 1, true);
+  } else if (e.key === 'Escape') {
+    $('code-q').value = '';
+    $('search-count').textContent = '';
+    $('src').focus();
+  }
+});
+$('search-prev').onclick = () => doSearch(-1, true);
+$('search-next').onclick = () => doSearch(1, true);
 $('plist').addEventListener('click', e => {
   const btn = e.target.closest('button[data-adv-open], button[data-adv-menu], button[data-adv-ren], button[data-adv-del], button[data-adv-purge], button[data-adv-conflict]');
   if (!btn) return;
@@ -5112,11 +6882,13 @@ if (!projPut(id, newState)) throw new Error('Stockage local plein : impossible d
 return { id: id, versionId: versionId, name: proj.name };
 }
 async function cloudPullProject(id) {
-  const infoFile = await ghGetFile('projects/' + id + '/info.json');
-  if (!infoFile) throw new Error('Projet introuvable sur le cloud : ' + id);
-  const info = JSON.parse(infoFile.text);
-  if (!info.currentVersion) throw new Error('Aucune version disponible pour ' + id);
-  return await cloudPullVersion(id, info.currentVersion, info.updatedAt);
+const infoFile = await ghGetFile('projects/' + id + '/info.json');
+if (!infoFile) throw new Error('Projet introuvable sur le cloud : ' + id);
+const info = JSON.parse(infoFile.text);
+if (!info.currentVersion) throw new Error('Aucune version disponible pour ' + id);
+const pulled = await cloudPullVersion(id, info.currentVersion, info.updatedAt);
+if (cloudApplyName(id, info.name)) renderProjects();
+return pulled;
 }
 async function cloudPullAll() {
   const idxFile = await ghGetFile('index.json');
@@ -5125,6 +6897,7 @@ async function cloudPullAll() {
   try { idx = JSON.parse(idxFile.text); }
   catch (e) { return { pulled: [], errors: ['index.json illisible.'] }; }
 const list = (Array.isArray(idx.projects) ? idx.projects : []).filter(p => !p.deleted);
+cloudApplyNames(list);
 const pulled = [];
 const errors = [];
 for (let i = 0; i < list.length; i++) {
@@ -5253,9 +7026,45 @@ async function cloudRemoteList() {
       if (Array.isArray(idx.projects)) list = idx.projects;
     } catch (e) { /* index illisible */ }
   }
-  if (!list) list = await ghRebuildIndex();
-  cloudIdx = { list: list, at: Date.now() };
-  return list;
+if (!list) list = await ghRebuildIndex();
+cloudIdx = { list: list, at: Date.now() };
+cloudApplyNames(list);
+return list;
+}
+/* Le nom local est maintenant identique à celui du Cloud : plus rien à envoyer */
+function cloudNameClean(id, name) {
+  const p = projects.list.find(x => x.id === id);
+  if (p && p.nameDirty && p.name === name) {
+    delete p.nameDirty;
+    saveProjects();
+  }
+}
+/* Projets dont un renommage est en cours d'envoi vers le Cloud */
+const cloudRenaming = new Set();
+/* Applique le nom du Cloud à un projet de l'appareil (sauf renommage local pas encore envoyé). Renvoie true si le nom a changé. */
+function cloudApplyName(id, name) {
+  const p = projects.list.find(x => x.id === id);
+  name = String(name || '').trim().slice(0, 40);
+  if (!p || !name || p.nameDirty || p.name === name) return false;
+  p.name = name;
+  saveProjects();
+  return true;
+}
+/* Aligne les noms de l'appareil sur ceux du Cloud (un seul nom par projet : celui du dernier appareil qui l'a écrit) */
+function cloudApplyNames(list) {
+  if (!Array.isArray(list)) return;
+  let changed = false;
+  list.forEach(rp => {
+    if (rp.deleted) return;
+    if (cloudApplyName(rp.id, rp.name)) changed = true;
+    const p = projects.list.find(x => x.id === rp.id);
+    if (p && p.nameDirty && cloudToken.get() && !cloudRenaming.has(p.id)) {
+      /* Renommage fait ici et pas encore envoyé : on l'envoie maintenant */
+      cloudRenaming.add(p.id);
+      cloudRenameProject(p.id, p.name).finally(() => cloudRenaming.delete(p.id));
+    }
+  });
+  if (changed) renderProjects();
 }
 /* Reconstruit la liste des projets depuis projects/<id>/info.json */
 async function ghRebuildIndex() {
@@ -5284,17 +7093,20 @@ async function cloudFetchProject(id) {
 /* Répercute un renommage sur le Cloud (sans créer de version) */
 async function cloudRenameProject(id, name) {
   if (!cloudToken.get()) return;
-  try {
-    const f = await ghGetFile('projects/' + id + '/info.json');
-    if (!f) return;
-    const info = JSON.parse(f.text);
-    if (info.name === name) return;
+try {
+  const f = await ghGetFile('projects/' + id + '/info.json');
+  if (!f) return;
+  const info = JSON.parse(f.text);
+  if (info.name !== name) {
     info.name = name;
     await ghPutFile('projects/' + id + '/info.json', JSON.stringify(info, null, 2), 'Rename ' + id, f.sha);
     await ghWriteIndexEntry(info);
-  } catch (e) {
-    notify('Renommage Cloud impossible : ' + e.message, { kind: 'warn' });
+    cloudIdxSet(info);
   }
+  cloudNameClean(id, name);
+} catch (e) {
+  notify('Renommage Cloud impossible : ' + e.message, { kind: 'warn' });
+}
 }
 /* Recharge dans l'éditeur le projet en cours depuis son enregistrement local */
 async function reloadCurrentFromStore() {
@@ -5323,17 +7135,30 @@ function renderProjectList(remote, err) {
     };
   });
 rows.sort((a, b) => (b.isCur - a.isCur) || (((b.rp && b.rp.updatedAt) || 0) - ((a.rp && a.rp.updatedAt) || 0)));
-const trash = known ? remote.filter(r => r.deleted && !projects.list.some(p => p.id === r.id)) : [];
+let trash = known ? remote.filter(r => r.deleted && !projects.list.some(p => p.id === r.id)) : [];
+
+/* Filtre de recherche : accents et casse ignorés, tous les mots doivent être présents */
+const total = rows.length;
+const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const qEl = $('cloud-q');
+const qRaw = qEl ? qEl.value.trim() : '';
+const fqs = norm(qRaw).split(/\s+/).filter(Boolean);
+const match = name => { const n = norm(name); return fqs.every(w => n.includes(w)); };
+if (fqs.length) {
+  rows.splice(0, rows.length, ...rows.filter(r => match(r.p.name)));
+  trash = trash.filter(t => match(t.name || t.id));
+}
 
 let html = '';
 if (err) html += '<div class="note warn">Cloud injoignable (' + esc(err) + ') · liste de l\'appareil affichée.</div>';
 const quota = storageInfo.quota && storageInfo.usage > storageInfo.quota * 0.6
   ? ' · navigateur ' + Math.round(storageInfo.usage / storageInfo.quota * 100) + ' %'
   : '';
-html += '<div class="pj-head"><div class="pj-sum">' + rows.length + ' projet' + (rows.length > 1 ? 's' : '') + ' · ' +
+html += '<div class="pj-head"><div class="pj-sum">' + (fqs.length ? rows.length + ' / ' + total : rows.length) + ' projet' + (total > 1 ? 's' : '') + ' · ' +
   fmtSize(estimateLocalStorageSize()) + ' local' + quota + '</div>' +
   '<button class="pj-help" id="pj-help" aria-label="Légende des icônes">?</button>' +
   '<button class="sm primary" id="cloud-new-proj">+ Nouveau</button></div>';
+if (fqs.length && !rows.length && !trash.length) html += '<div class="empty">Aucun projet ne correspond à « ' + esc(qRaw) + ' ».</div>';
   html += rows.map(r => {
   const kb = r.isCur ? Math.round($('src').value.length / 1024) : (r.s && typeof r.s.text === 'string' ? Math.round(r.s.text.length / 1024) : 0);
   const conf = cloudConflicts.has(r.p.id) || (r.unsaved && r.newer);
@@ -5361,6 +7186,7 @@ html += '<div class="pj-head"><div class="pj-sum">' + rows.length + ' projet' + 
     (conf ? '<div class="pj-conf"><button class="sm primary" style="flex:1" data-conflict="' + pid + '">Résoudre le conflit</button></div>' : '') +
     '<div class="pj-acts"' + (open ? '' : ' hidden') + '>' +
     (r.inCloud ? '<button class="sm" data-cloud-versions="' + pid + '">Versions</button>' : '') +
+    '<button class="sm" data-proj-dup="' + pid + '">Dupliquer</button>' +
     '<button class="sm" data-proj-ren="' + pid + '">Renommer</button>' +
     (r.hasLocal || !r.inCloud ? '<button class="sm" data-proj-del="' + pid + '">' + (r.inCloud || connected ? 'Retirer' : 'Supprimer') + '</button>' : '') +
     (r.inCloud ? '<button class="sm" data-trash="' + pid + '">Corbeille</button>' : '') +
@@ -5381,6 +7207,7 @@ function pjBadge(k) {
   const b = PJ_BADGES[k];
   return '<span class="bdg bd-' + k + '" title="' + b[1] + '" aria-label="' + b[1] + '"><svg class="ic"><use href="#' + b[0] + '"/></svg></span>';
 }
+$('cloud-q').addEventListener('input', () => renderProjectList(cloudIdx.list));
 function initCloud() {
   const btn = $('b-cloud');
   if (!btn) return;
@@ -5489,7 +7316,7 @@ try {
   $('cloud-refresh').onclick = () => renderCloudDialog();
 
   $('cloud-projects').addEventListener('click', async e => {
-const b = e.target.closest('button[data-menu], button[data-cloud-pull], button[data-cloud-versions], button[data-cloud-restore], button[data-proj-ren], button[data-proj-del], button[data-conflict], button[data-trash], button[data-untrash], button[data-purge], #cloud-new-proj');
+const b = e.target.closest('button[data-menu], button[data-cloud-pull], button[data-cloud-versions], button[data-cloud-restore], button[data-proj-ren], button[data-proj-dup], button[data-proj-del], button[data-conflict], button[data-trash], button[data-untrash], button[data-purge], #cloud-new-proj');
 if (!b) return;
     
     if (b.id === 'cloud-new-proj') {
@@ -5523,6 +7350,9 @@ if (b.dataset.menu) {
 } else if (b.dataset.cloudRestore) {
   const parts = b.dataset.cloudRestore.split('|');
   await cloudRestoreVersion(parts[0], parts[1]);
+} else if (b.dataset.projDup) {
+  await duplicateProject(b.dataset.projDup);
+  await renderCloudDialog();
 } else if (b.dataset.projRen) {
   await renameProject(b.dataset.projRen);
   await renderCloudDialog();
@@ -5734,41 +7564,44 @@ async function cloudSaveInner(id, force) {
   if (!force && !projNeedsBackup(id)) return { id: id, skipped: true };
   cloudBusy++;
   updateCloudIcon();
-  try {
-    if (!force) {
-      const s = projLocal(id);
-      const ri = await cloudRemoteInfo(id);
-      if (ri && ri.updatedAt > ((s && s._cloudUpdatedAt) || 0)) {
-        /* Le Cloud a une version plus récente : identique à la mienne (rien à faire) ou conflit */
-        const rem = await cloudFetchProject(id);
-        const mine = id === projects.cur ? $('src').value : ((s && s.text) || '');
-        if ((rem.text || '') === mine) {
-          cloudMarkSynced(id, ri.updatedAt, mine);
-          cloudConflicts.delete(id);
-          return { id: id, skipped: true, info: ri };
-        }
-        cloudConflicts.add(id);
-        const err = new Error('Conflit : ce projet a aussi changé sur le Cloud');
-        err.conflict = true;
-        throw err;
+try {
+  if (!force) {
+    const s = projLocal(id);
+    const ri = await cloudRemoteInfo(id);
+    /* Un autre appareil a pu renommer le projet : on prend son nom avant d'écrire */
+    if (ri && cloudApplyName(id, ri.name)) renderProjects();
+    if (ri && ri.updatedAt > ((s && s._cloudUpdatedAt) || 0)) {
+      /* Le Cloud a une version plus récente : identique à la mienne (rien à faire) ou conflit */
+      const rem = await cloudFetchProject(id);
+      const mine = id === projects.cur ? $('src').value : ((s && s.text) || '');
+      if ((rem.text || '') === mine) {
+        cloudMarkSynced(id, ri.updatedAt, mine);
+        cloudConflicts.delete(id);
+        return { id: id, skipped: true, info: ri };
       }
+      cloudConflicts.add(id);
+      const err = new Error('Conflit : ce projet a aussi changé sur le Cloud');
+      err.conflict = true;
+      throw err;
     }
-    const r = await cloudBackupProject(id);
-    await ghWriteIndexEntry(r.info);
-    cloudIdxSet(r.info);
-    cloudConflicts.delete(id);
-    if (r.info.versions.length > RETENTION_LAST) {
-      try { await cloudPrune(id, r.info); } catch (e) { /* élagage facultatif */ }
-    }
-    cloudErr = '';
-    return r;
-  } catch (e) {
-    if (!e.conflict) cloudErr = e.message || String(e);
-    throw e;
-  } finally {
-    cloudBusy--;
-    updateCloudIcon();
   }
+  const r = await cloudBackupProject(id);
+  await ghWriteIndexEntry(r.info);
+  cloudIdxSet(r.info);
+  cloudNameClean(id, r.info.name);
+  cloudConflicts.delete(id);
+  if (r.info.versions.length > RETENTION_LAST) {
+    try { await cloudPrune(id, r.info); } catch (e) { /* élagage facultatif */ }
+  }
+  cloudErr = '';
+  return r;
+} catch (e) {
+  if (!e.conflict) cloudErr = e.message || String(e);
+  throw e;
+} finally {
+  cloudBusy--;
+  updateCloudIcon();
+}
 }
 /* Point d'entrée unique, en file : deux sauvegardes ne se chevauchent jamais */
 function cloudSaveProject(id, force) {
@@ -6040,6 +7873,60 @@ async function cloudPurgeProject(id) {
   }
 }
 initCloud();
+/* Appui long sur le nuage : sauvegarde immédiate du projet actif */
+let cloudLP = false, cloudLPTimer = null;
+async function cloudSaveNow() {
+  if (!cloudToken.get()) {
+    notify('Cloud non connecté : impossible de sauvegarder.', {
+      kind: 'warn',
+      actions: [{ label: 'Connecter', fn: () => { renderCloudDialog(); openOv('clouddlg'); } }]
+    });
+    return;
+  }
+  if (!save()) {
+    notify('Sauvegarde annulée : impossible d\'enregistrer l\'état actuel sur l\'appareil.', { kind: 'err', ms: 0 });
+    return;
+  }
+  const id = projects.cur;
+  notify('Sauvegarde sur le Cloud…', { kind: 'ok', key: 'cloudnow', ms: 0 });
+  try {
+    const r = await cloudSaveProject(id);
+    dismissKey('cloudnow');
+    if (r && r.skipped) {
+      notify('Déjà à jour sur le Cloud ✓', { kind: 'ok', ms: 1800 });
+    } else {
+      cloudSync.mark();
+      notify('Projet sauvegardé sur le Cloud ✓', { kind: 'ok', ms: 2200 });
+    }
+  } catch (e) {
+    dismissKey('cloudnow');
+    if (e && e.conflict) notifyConflict(id);
+    else notify('Sauvegarde Cloud impossible : ' + e.message, { kind: 'err', ms: 0 });
+  }
+  updateCloudIcon();
+  if (isOpen('clouddlg')) renderCloudDialog();
+}
+$('b-cloud').addEventListener('pointerdown', () => {
+  cloudLP = false;
+  clearTimeout(cloudLPTimer);
+  cloudLPTimer = setTimeout(() => {
+    cloudLP = true;
+    buzz(20);
+    cloudSaveNow();
+  }, 600);
+});
+['pointerup', 'pointercancel', 'pointerleave'].forEach(ev =>
+  $('b-cloud').addEventListener(ev, () => clearTimeout(cloudLPTimer))
+);
+$('b-cloud').addEventListener('contextmenu', e => e.preventDefault());
+/* Après un appui long, le clic qui suit ne doit pas ouvrir la modale Projets */
+document.addEventListener('click', e => {
+  if (cloudLP && e.target.closest && e.target.closest('#b-cloud')) {
+    cloudLP = false;
+    e.stopPropagation();
+    e.preventDefault();
+  }
+}, true);
 /* Sauvegarde automatique, file d'attente hors-ligne, écran de conflit, écriture sûre à la fermeture */
 function initSync() {
   const cb = $('cloud-auto');
